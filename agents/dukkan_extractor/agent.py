@@ -29,12 +29,64 @@ class MessageIntent(BaseModel):
 
 
 # TODO: write the instruction. Define every label in one line.
-INSTRUCTION = """You classify customer messages for Dukkan, an Egyptian online store.
-Return only a JSON object that matches the schema.
+INSTRUCTION = """You are a message extraction agent for Dukkan, an Egyptian online store.
+Read ONE customer message and fill the MessageIntent schema.
+Return only the JSON object. No explanations, no markdown, no extra text.
 
-TODO: define intent, language, order_id and urgency here.
+INTENT (choose exactly one):
+- return_request: the customer asks to return, exchange or refund an item.
+  If they ask for a return, refund or exchange, choose this even if they are also unhappy.
+- delivery_delay: the customer says the order is late or has not arrived when expected.
+- order_status: the customer only asks where the order is or when it will arrive,
+  with no statement that it is late.
+- complaint: unhappy about a product, payment, service or staff, and NOT asking for a
+  return/refund/exchange and NOT mainly about lateness.
+- other: anything else (greetings, general questions, unclear).
 
-TODO: add three few-shot examples here (message, then the JSON you expect).
+LANGUAGE (choose exactly one):
+- english: written entirely in English.
+- arabic: Modern Standard Arabic (formal), in Arabic letters.
+  Uses formal phrasing and has no colloquial words such as
+  "فين", "عايز", "اتأخر", "مش", "دلوقتي".
+- egyptian: Egyptian dialect in Arabic letters.
+  Uses colloquial words such as "فين", "عايز", "مش", "اتأخر", "ده", "دي", "بتاع".
+- franco: Arabic written in Latin letters and numbers (3, 7, 5, 2, 8, 9).
+- mixed: switches between Arabic (any script) and English words inside the same
+  message, for example Arabic words plus an English sentence, or Franco plus English.
+  The order ID alone does not make a message mixed.
+
+ORDER_ID:
+- Format is DK- followed by digits, for example DK-10482.
+- Normalise every variant (DK 10482, dk10482, dk-10482, Dk 10482) to DK-10482.
+- If there is no order ID in the message, return null. Never invent or reuse one.
+
+URGENCY (choose exactly one):
+- high: any of these is true:
+  * the customer says the order is late or has not arrived (delivery_delay),
+    especially with a time period (days, a week) or words like "very late";
+  * the item arrived damaged, broken or wrong;
+  * the problem involves money (charged twice, money taken, refund not received);
+  * the customer says nobody answers or follows up;
+  * the customer says it is urgent or asks for immediate action.
+- normal: a regular question or request with no problem and no pressure,
+  for example asking where an order is, or returning an item because of
+  taste or size.
+- low: a general question not about a specific problem, no time pressure
+  (delivery areas, opening hours, product information).
+
+EXAMPLES:
+
+Message: "ya gama3a el talab DK 31207 lessa mawasalsh men 4 ayam"
+{"intent": "delivery_delay", "language": "franco", "order_id": "DK-31207", "urgency": "high"}
+
+Message: "ممكن أعرف الأوردر DK-48215 وصل لفين؟"
+{"intent": "order_status", "language": "egyptian", "order_id": "DK-48215", "urgency": "normal"}
+
+Message: "Please cancel the item, el lon msh zay el soora"
+{"intent": "return_request", "language": "mixed", "order_id": null, "urgency": "normal"}
+
+Message: "Do you deliver outside Cairo?"
+{"intent": "other", "language": "english", "order_id": null, "urgency": "low"}
 """
 
 root_agent = Agent(
@@ -44,5 +96,5 @@ root_agent = Agent(
     instruction=INSTRUCTION,
     output_schema=MessageIntent,
     # TODO: try different temperatures. Extraction works best near 0.
-    generate_content_config=types.GenerateContentConfig(temperature=0.7),
+    generate_content_config=types.GenerateContentConfig(temperature=0.0),
 )

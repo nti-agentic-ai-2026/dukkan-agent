@@ -21,6 +21,24 @@ LANGUAGE_TO_DOC = {
 }
 
 
+_reranker = None
+
+
+def get_reranker():
+    """Lab 2d: the cross-encoder, loaded once. Tests replace it with set_reranker()."""
+    global _reranker
+    if _reranker is None and config.RAG_RERANK_MODEL:
+        from sentence_transformers import CrossEncoder
+
+        _reranker = CrossEncoder(config.RAG_RERANK_MODEL)
+    return _reranker
+
+
+def set_reranker(reranker) -> None:
+    global _reranker
+    _reranker = reranker
+
+
 def doc_language(language: str) -> str | None:
     """'egyptian' -> 'ar', 'english' -> 'en', 'franco' -> None (search both)."""
     return LANGUAGE_TO_DOC.get((language or "").strip().lower())
@@ -45,29 +63,31 @@ def search_policies(query: str, language: str) -> dict:
     if lang:
         query_filter = models.Filter(must=[models.FieldCondition(key="language", match=models.MatchValue(value=lang))])
 
+    reranker = get_reranker()
     try:
         hits = get_client().query_points(
             collection_name=config.QDRANT_COLLECTION,
             query=get_embedder().embed_query(query),
             query_filter=query_filter,
-            limit=config.RAG_TOP_K,
+            # With a reranker, fetch more candidates and let it choose the best few.
+            limit=max(config.RAG_RERANK_CANDIDATES, config.RAG_TOP_K) if reranker else config.RAG_TOP_K,
             with_payload=True,
         ).points
     except Exception as e:  # errors as data: the agent can tell the customer something went wrong
         return {"error": f"policy search is unavailable ({type(e).__name__}). Run the ingest step and check Qdrant."}
 
+    # The "is anything relevant?" check stays on the vector score of the best hit.
     if not hits or hits[0].score < config.RAG_SCORE_THRESHOLD:
         return {"results": [], "note": "no relevant policy found"}
 
-    return {
-        "results": [
-            {
-                "text": h.payload["text"],
-                "doc": h.payload["doc"],
-                "section": h.payload["section"],
-                "score": round(h.score, 3),
-            }
-            for h in hits
-            if h.score >= config.RAG_SCORE_THRESHOLD
-        ]
-    }
+    results = [
+        {"text": h.payload["text"], "doc": h.payload["doc"], "section": h.payload["section"], "score": round(h.score, 3)}
+        for h in hits
+        if h.score >= config.RAG_SCORE_THRESHOLD
+    ]
+    if reranker:
+        rerank_scores = reranker.predict([(query, r["text"]) for r in results])
+        for r, s in zip(results, rerank_scores):
+            r["rerank_score"] = round(float(s), 3)
+        results.sort(key=lambda r: r["rerank_score"], reverse=True)
+    return {"results": results[: config.RAG_TOP_K]}

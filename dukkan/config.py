@@ -43,6 +43,13 @@ RAG_TOP_K = int(os.getenv("RAG_TOP_K", "5"))
 # depends on the embedding model: scripts/embedding_retrieval_test.py suggests one.
 RAG_SCORE_THRESHOLD = float(os.getenv("RAG_SCORE_THRESHOLD", "0.80"))
 
+# Lab 2d option: rerank. Fetch RAG_RERANK_CANDIDATES chunks by vector search, then let a
+# cross-encoder (which reads the question and the chunk together) pick the best RAG_TOP_K.
+# Empty = off. Multilingual choices: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1 (small),
+# BAAI/bge-reranker-v2-m3 (larger, slower, usually better).
+RAG_RERANK_MODEL = os.getenv("RAG_RERANK_MODEL", "").strip()
+RAG_RERANK_CANDIDATES = int(os.getenv("RAG_RERANK_CANDIDATES", "20"))
+
 
 def get_model(env_var: str = "DUKKAN_MODEL"):
     """Return the model to give an ADK agent.

@@ -14,8 +14,34 @@ DATA_DIR = ROOT / "data"
 DB_PATH = Path(os.getenv("DUKKAN_DB", DATA_DIR / "orders.db"))
 POLICY_DIR = DATA_DIR / "policies"
 TICKET_DIR = Path(os.getenv("DUKKAN_TICKET_DIR", DATA_DIR / "tickets"))
+RETURNS_DIR = Path(os.getenv("DUKKAN_RETURNS_DIR", DATA_DIR / "returns"))
 
 DEFAULT_MODEL = "gemini-flash-latest"
+
+
+def _flag(name: str, default: str = "false") -> bool:
+    return os.getenv(name, default).strip().lower() in ("1", "true", "yes", "on")
+
+
+# --- Retrieval (Session 2) -------------------------------------------------
+# Qdrant runs in Docker on your laptop (docker compose up -d qdrant).
+# If Docker can't run, set USE_QDRANT_MEMORY=true: Qdrant then runs inside
+# Python and keeps its data in data/qdrant_local/ (no server needed).
+# For Qdrant Cloud, set QDRANT_URL to your cluster URL and QDRANT_API_KEY.
+QDRANT_URL = os.getenv("QDRANT_URL", "http://localhost:6333").strip()
+QDRANT_API_KEY = os.getenv("QDRANT_API_KEY", "").strip() or None
+USE_QDRANT_MEMORY = _flag("USE_QDRANT_MEMORY")
+QDRANT_LOCAL_PATH = DATA_DIR / "qdrant_local"
+QDRANT_COLLECTION = os.getenv("QDRANT_COLLECTION", "dukkan_policies").strip()
+
+# Multilingual embedding model (Hugging Face ID). Changing it means re-ingesting:
+# vectors from two different models can't be compared.
+EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "intfloat/multilingual-e5-small").strip()
+
+RAG_TOP_K = int(os.getenv("RAG_TOP_K", "5"))
+# Results scoring below this are treated as "not relevant". The right value
+# depends on the embedding model: scripts/embedding_retrieval_test.py suggests one.
+RAG_SCORE_THRESHOLD = float(os.getenv("RAG_SCORE_THRESHOLD", "0.80"))
 
 
 def get_model(env_var: str = "DUKKAN_MODEL"):
@@ -24,8 +50,11 @@ def get_model(env_var: str = "DUKKAN_MODEL"):
     A plain Gemini model ID (for example "gemini-flash-latest") is passed to ADK
     as a string. Any ID with a provider prefix, such as "groq/openai/gpt-oss-20b"
     or "openrouter/...", or "ollama_chat/...", is wrapped in ADK's LiteLlm.
+
+    env_var lets one agent use a different model from the rest, for example
+    SPECIALIST_MODEL or JUDGE_MODEL. If that variable is empty, DUKKAN_MODEL is used.
     """
-    model_id = os.getenv(env_var, "").strip() or DEFAULT_MODEL
+    model_id = model_name(env_var)
     if model_id.startswith("gemini"):
         return model_id
     from google.adk.models.lite_llm import LiteLlm
@@ -35,4 +64,4 @@ def get_model(env_var: str = "DUKKAN_MODEL"):
 
 def model_name(env_var: str = "DUKKAN_MODEL") -> str:
     """The model ID as text, for logs and the model-selection sheet."""
-    return os.getenv(env_var, "").strip() or DEFAULT_MODEL
+    return os.getenv(env_var, "").strip() or os.getenv("DUKKAN_MODEL", "").strip() or DEFAULT_MODEL

@@ -7,5 +7,7 @@ __pycache__/
 .pytest_cache/
 .adk/
 data/tickets/*.json
+data/returns/*.json
+data/qdrant_local/
 .DS_Store
 .vscode/

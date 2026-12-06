@@ -23,36 +23,22 @@ class MessageIntent(BaseModel):
 
 
 INSTRUCTION = """You classify customer messages for Dukkan, an Egyptian online store.
-Read one message and return ONLY a JSON object that matches the schema. No other text.
+Return only a JSON object that matches the schema.
 
-Labels:
-- intent:
-  - order_status: asks where an order is or what its status is, with no complaint about lateness
-  - delivery_delay: says an order is late or has not arrived on time
-  - return_request: wants to return, exchange or refund an item, including damaged items
-  - complaint: unhappy about staff, couriers, billing or service, not just lateness
-  - other: anything else (shipping fees, warranty, payment options, thanks)
-- language:
-  - english: English only
-  - arabic: Modern Standard Arabic in Arabic script
-  - egyptian: Egyptian dialect in Arabic script (words like عايز، فين، بتاعي، اتأخر)
-  - franco: Arabic written in Latin letters and numbers (3ayez, 7aga, et2a5ar)
-  - mixed: clearly mixes English with Arabic script or Franco-Arabic in one message
-- order_id: write it as DK- followed by the digits exactly as given, e.g. "dk10482" or "DK 10482" becomes "DK-10482". If a character is not a digit (for example the letter O), keep it as written. Use null when there is no order ID.
-- urgency:
-  - high: the customer is upset, something is late or broken, money was taken wrongly, or they ask for action today
-  - normal: a routine request about a specific order or item
-  - low: a general question or a thank-you
+intent: "order_status" = asking where an order is or its current status; "return_request" = wants to return, exchange, or get a refund; "delivery_delay" = main issue is late/missing delivery; "complaint" = general dissatisfaction not mainly about delay/return/status; "other" = anything else.
+language: "english" = entirely English; "arabic" = entirely Arabic script (MSA); "egyptian" = entirely Arabic script in Egyptian dialect; "franco" = entirely Arabizi (Arabic words written with Latin letters/numbers, e.g. "3ayez", "wesel", "msh", "el") with no English words; "mixed" = contains both English and Arabizi, or both English and Arabic script. If English words appear alongside Arabizi, label "mixed", not "franco".
+order_id: Extract the order ID in the form DK-12345 if present; otherwise return null.
+urgency: "high" = angry/escalating tone, threat to cancel/escalate, or time-sensitive demand; "low" = casual/no-rush request; "normal" = default when no strong urgency signals.
 
 Examples:
-Message: 3ayez arga3 el shoes, el size msh mazboot
-{"intent": "return_request", "language": "franco", "order_id": null, "urgency": "normal"}
+Message: "3ayez a3raf DK-20410 wesel fen?"
+JSON: {"intent":"order_status","language":"franco","order_id":"DK-20410","urgency":"normal"}
 
-Message: طلبت مقاس غلط في DK-10490 وعايز أبدله
-{"intent": "return_request", "language": "egyptian", "order_id": "DK-10490", "urgency": "normal"}
+Message: "الأوردر DK-77821 متأخر أوي ومش عارف أوصله"
+JSON: {"intent":"delivery_delay","language":"egyptian","order_id":"DK-77821","urgency":"high"}
 
-Message: Do you deliver to Aswan?
-{"intent": "other", "language": "english", "order_id": null, "urgency": "low"}
+Message: "I want to return the shoes I bought last week, they don't fit."
+JSON: {"intent":"return_request","language":"english","order_id":null,"urgency":"normal"}
 """
 
 root_agent = Agent(
@@ -61,5 +47,5 @@ root_agent = Agent(
     description="Extracts intent, language, order ID and urgency from a customer message.",
     instruction=INSTRUCTION,
     output_schema=MessageIntent,
-    generate_content_config=types.GenerateContentConfig(temperature=0.0),
+    generate_content_config=types.GenerateContentConfig(temperature=0),
 )

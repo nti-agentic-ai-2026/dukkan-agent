@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "agents"))
 
 from dukkan.config import model_name  # noqa: E402
 from dukkan.testing import run_turns  # noqa: E402
-from dukkan_extractor.agent import MessageIntent, root_agent  # noqa: E402
+from agents.dukkan_extractor.agent import MessageIntent, root_agent  # noqa: E402
 
 
 def final_text(events) -> str:

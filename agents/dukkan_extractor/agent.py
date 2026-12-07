@@ -125,6 +125,5 @@ root_agent = Agent(
     description="Extracts intent, language, order ID and urgency from a customer message.",
     instruction=INSTRUCTION,
     output_schema=MessageIntent,
-    # TODO: try different temperatures. Extraction works best near 0.
-    generate_content_config=types.GenerateContentConfig(temperature=0.7),
+    generate_content_config=types.GenerateContentConfig(temperature=0.0),
 )

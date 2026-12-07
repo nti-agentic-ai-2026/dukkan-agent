@@ -30,7 +30,7 @@ def get_model(env_var: str = "DUKKAN_MODEL"):
         return model_id
     from google.adk.models.lite_llm import LiteLlm
 
-    return LiteLlm(model=model_id)
+    return LiteLlm(model=model_id, num_retries=5, temperature=0, max_tokens=500)
 
 
 def model_name(env_var: str = "DUKKAN_MODEL") -> str:

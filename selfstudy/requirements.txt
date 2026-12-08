@@ -1,0 +1,7 @@
+numpy
+pandas
+matplotlib
+sentence-transformers
+transformers
+jupyter
+ipykernel

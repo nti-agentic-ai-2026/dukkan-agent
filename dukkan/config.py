@@ -51,6 +51,23 @@ RAG_RERANK_MODEL = os.getenv("RAG_RERANK_MODEL", "").strip()
 RAG_RERANK_CANDIDATES = int(os.getenv("RAG_RERANK_CANDIDATES", "20"))
 
 
+# --- Session 3 -------------------------------------------------------------
+# The "logged-in" customer. A real app gets this from its login system; in the
+# labs a callback puts it in session state (customer_id) at the start of a chat.
+DEMO_CUSTOMER_ID = os.getenv("DEMO_CUSTOMER_ID", "C-1001").strip()
+
+# Lab 3b: the MCP server that owns the order and returns tools.
+MCP_PORT = int(os.getenv("MCP_PORT", "8765"))
+MCP_SERVER_URL = os.getenv("MCP_SERVER_URL", f"http://127.0.0.1:{MCP_PORT}/mcp").strip()
+MCP_TRANSPORT = os.getenv("MCP_TRANSPORT", "http").strip().lower()  # http | stdio
+REQUESTS_DB_PATH = Path(os.getenv("DUKKAN_REQUESTS_DB", DATA_DIR / "requests.db"))
+
+# Lab 3c: the analytics agent.
+CHART_DIR = Path(os.getenv("DUKKAN_CHART_DIR", DATA_DIR / "charts"))
+SQL_TIMEOUT_SECONDS = float(os.getenv("SQL_TIMEOUT_SECONDS", "5"))
+SQL_ROW_LIMIT = int(os.getenv("SQL_ROW_LIMIT", "200"))
+
+
 def get_model(env_var: str = "DUKKAN_MODEL"):
     """Return the model to give an ADK agent.
 

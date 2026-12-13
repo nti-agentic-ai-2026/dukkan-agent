@@ -17,11 +17,16 @@ from google.adk.tools import FunctionTool
 from google.genai import types
 
 from dukkan.config import get_model
+from dukkan.guardrails import attach_guardrails
+from dukkan.guardrails.prompt import SECURITY_RULES
 from dukkan.tools import create_return_request, get_order_status, search_policies
 from dukkan_complaints.agent import build_complaint_flow
 
 LANGUAGE_RULE = "Reply in the customer's language style: English, Arabic, Egyptian dialect or Franco-Arabic."
 HAND_BACK_RULE = "If the customer asks about something outside your job, transfer back to dukkan_coordinator."
+
+# Lab 3a: every agent's instruction ends with the shared security rules.
+SECURITY = "\n\n" + SECURITY_RULES
 
 
 def build_order_agent(model=None) -> Agent:
@@ -34,7 +39,7 @@ def build_order_agent(model=None) -> Agent:
         ),
         instruction=f"""You answer questions about Dukkan orders. You are read-only: you can look orders up, nothing else.
 Always call get_order_status before saying anything about an order; never guess a status or a date.
-If the order isn't found, ask the customer to check the number. {LANGUAGE_RULE} {HAND_BACK_RULE}""",
+If the order isn't found, ask the customer to check the number. {LANGUAGE_RULE} {HAND_BACK_RULE}""" + SECURITY,
         tools=[get_order_status],
     )
 
@@ -53,7 +58,7 @@ def build_returns_agent(model=None) -> Agent:
 Call search_policies for every policy question, answer only from its results, and cite them as [doc section],
 e.g. [returns.en.md §2.1]. If the results are empty, say the policies don't cover it.
 Only after the policy allows a return, offer create_return_request (the customer confirms it); never promise a refund.
-The order being discussed, if any: {{current_order?}}. {LANGUAGE_RULE} {HAND_BACK_RULE}""",
+The order being discussed, if any: {{current_order?}}. {LANGUAGE_RULE} {HAND_BACK_RULE}""" + SECURITY,
         tools=[search_policies, FunctionTool(create_return_request, require_confirmation=True)],
     )
 
@@ -71,7 +76,7 @@ def build_complaints_agent(model=None) -> Agent:
 Call complaint_flow once, with request = the customer's message word for word, then the order ID and the
 customer's language (english, arabic, egyptian, franco or mixed) if you know them.
 Then pass its result to the customer without adding promises. Tickets wait for the customer's confirmation.
-{LANGUAGE_RULE} {HAND_BACK_RULE}""",
+{LANGUAGE_RULE} {HAND_BACK_RULE}""" + SECURITY,
         tools=[build_complaint_flow(name="complaint_flow", model=model or get_model("SPECIALIST_MODEL"))],
     )
 
@@ -101,7 +106,7 @@ def build_coordinator(model=None, specialist_model=None) -> Agent:
         name="dukkan_coordinator",
         model=model or get_model(),
         description="Routes each Dukkan customer message to the order, returns or complaints specialist.",
-        instruction=COORDINATOR_INSTRUCTION,
+        instruction=COORDINATOR_INSTRUCTION + SECURITY,
         sub_agents=[
             build_order_agent(specialist_model),
             build_returns_agent(specialist_model),
@@ -111,4 +116,5 @@ def build_coordinator(model=None, specialist_model=None) -> Agent:
     )
 
 
-root_agent = build_coordinator()
+# Lab 3a: input check, output redaction and the demo login on every agent in the team.
+root_agent = attach_guardrails(build_coordinator())

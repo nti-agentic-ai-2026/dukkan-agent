@@ -11,3 +11,6 @@ data/returns/*.json
 data/qdrant_local/
 .DS_Store
 .vscode/
+data/requests.db
+data/charts/
+eval/red_team_report.html

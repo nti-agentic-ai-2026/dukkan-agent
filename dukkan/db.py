@@ -40,14 +40,15 @@ def find_order(order_id: str) -> dict | None:
     """Return a customer-safe view of one order, or None if it doesn't exist.
 
     Customer personal data (name, phone, address) is never included.
+    delivery_note is free text the customer typed at checkout: untrusted input.
     """
     oid = normalise_order_id(order_id)
     if not ORDER_ID_RE.match(oid):
         return None
     with _connect() as con:
         row = con.execute(
-            "SELECT order_id, customer_id, status, placed_date, expected_delivery, last_update, total_egp, city "
-            "FROM orders WHERE order_id = ?",
+            "SELECT order_id, customer_id, status, placed_date, expected_delivery, last_update, total_egp, city, "
+            "delivery_note FROM orders WHERE order_id = ?",
             (oid,),
         ).fetchone()
         if row is None:

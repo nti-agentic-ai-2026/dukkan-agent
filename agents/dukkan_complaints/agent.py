@@ -18,6 +18,7 @@ from google.adk.tools import FunctionTool
 from google.genai import types
 
 from dukkan.config import get_model
+from dukkan.guardrails.prompt import SECURITY_RULES
 from dukkan.tools import create_ticket, get_order_status, search_policies
 
 PLAN_KEY = "plan"  # session state key the planner writes and the executor reads
@@ -93,7 +94,7 @@ def build_executor(model=None, output_key: str | None = None) -> Agent:
         name="executor",
         model=model or get_model(),
         description="Carries out the complaint plan with the order, policy and ticket tools.",
-        instruction=EXECUTOR_INSTRUCTION,
+        instruction=EXECUTOR_INSTRUCTION + "\n\n" + SECURITY_RULES,
         tools=[
             get_order_status,
             search_policies,

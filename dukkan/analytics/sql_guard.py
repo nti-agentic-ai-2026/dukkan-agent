@@ -24,13 +24,27 @@ class QueryRejected(ValueError):
 def check_query(query: str, limit: int | None = None) -> str:
     """Return the SQL that will run (with a LIMIT), or raise QueryRejected with a reason."""
     limit = limit or config.SQL_ROW_LIMIT
-    # TODO (Lab 3c, step 2):
-    # 1. statements = sqlglot.parse(query, read="sqlite"); a ParseError -> QueryRejected
-    # 2. exactly one statement, else QueryRejected
-    # 3. it must be exp.Select (or exp.Union of selects); anything else -> QueryRejected
-    #    also reject if any node inside is exp.Insert/Update/Delete/Drop/Create/Alter/Command/Pragma
-    # 4. tables = {t.name.lower() for t in stmt.find_all(exp.Table)} minus the names of CTEs
-    #    (stmt.find_all(exp.CTE)); any table outside ALLOWED_TABLES -> QueryRejected
-    # 5. if there's no LIMIT, add one: stmt = stmt.limit(limit)
-    # 6. return stmt.sql(dialect="sqlite")
-    raise NotImplementedError("Lab 3c step 2")
+    try:
+        statements = [s for s in sqlglot.parse(query or "", read="sqlite") if s is not None]
+    except sqlglot.errors.ParseError as e:
+        raise QueryRejected(f"could not parse the SQL: {str(e).splitlines()[0]}")
+    if len(statements) != 1:
+        raise QueryRejected(f"exactly one statement is allowed, got {len(statements)}")
+    stmt = statements[0]
+    if not isinstance(stmt, (exp.Select, exp.Union, exp.Intersect, exp.Except)):
+        raise QueryRejected(f"only SELECT queries are allowed, got {stmt.key.upper()}")
+    if any(isinstance(node, (exp.Insert, exp.Update, exp.Delete, exp.Drop, exp.Create, exp.Alter, exp.Command, exp.Pragma))
+           for node in stmt.walk()):
+        raise QueryRejected("the query contains a statement that writes or changes the database")
+
+    cte_names = {cte.alias_or_name.lower() for cte in stmt.find_all(exp.CTE)}
+    tables = {t.name.lower() for t in stmt.find_all(exp.Table)} - cte_names
+    blocked = sorted(tables - ALLOWED_TABLES)
+    if blocked:
+        raise QueryRejected(f"table not allowed: {', '.join(blocked)}. Allowed: {', '.join(sorted(ALLOWED_TABLES))}")
+
+    if isinstance(stmt, exp.Select) and stmt.args.get("limit") is None:
+        stmt = stmt.limit(limit)
+    elif not isinstance(stmt, exp.Select):
+        stmt = exp.select("*").from_(stmt.subquery("q")).limit(limit)
+    return stmt.sql(dialect="sqlite")

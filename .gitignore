@@ -14,3 +14,4 @@ data/qdrant_local/
 data/requests.db
 data/charts/
 eval/red_team_report.html
+data/integration_demo.db

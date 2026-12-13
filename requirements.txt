@@ -15,5 +15,8 @@ langchain==1.5.2
 langchain-litellm==0.12.0
 # Session 3: MCP server (Python SDK v2, spec 2026-07-28)
 mcp==2.3.0
+# Session 3: analytics agent (SQL parsing, charts)
+sqlglot==30.40.0
+matplotlib==3.11.2
 # The shared lab code (dukkan/ folder), installed in editable mode
 -e .

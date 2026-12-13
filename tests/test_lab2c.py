@@ -7,7 +7,12 @@ from dukkan.testing import ScriptedLlm, call, run_turns, text
 
 
 def _names(tools):
-    return {getattr(t, "name", getattr(t, "__name__", "")) for t in tools}
+    """Tool names; for an MCP toolset (Session 3, Lab 3b), the names in its tool_filter."""
+    names = set()
+    for t in tools:
+        flt = getattr(t, "tool_filter", None)
+        names.update(flt if isinstance(flt, list) else [getattr(t, "name", getattr(t, "__name__", ""))])
+    return names
 
 
 def _calls(events, name):
@@ -32,12 +37,11 @@ def test_team_shape_and_permissions():
 
 
 def test_tools_that_write_need_confirmation():
-    from google.adk.tools import FunctionTool
-
     from dukkan_coordinator.agent import build_returns_agent
 
-    tool = next(t for t in build_returns_agent().tools if getattr(t, "name", "") == "create_return_request")
-    assert isinstance(tool, FunctionTool) and tool._require_confirmation
+    # From Lab 3b on, create_return_request comes from the MCP server; ADK still asks first.
+    toolset = next(t for t in build_returns_agent().tools if "create_return_request" in (getattr(t, "tool_filter", None) or []))
+    assert toolset._require_confirmation is True
 
 
 def test_routing_set_has_eight_messages_in_several_languages():
@@ -96,7 +100,10 @@ async def test_return_request_waits_for_confirmation(rag_store, returns_dir):
         ],
         requests=[],
     )
-    team = build_coordinator(model=llm, specialist_model=llm)
+    from dukkan.guardrails import attach_guardrails
+
+    # attach_guardrails logs in the demo customer; without a customer the MCP server refuses.
+    team = attach_guardrails(build_coordinator(model=llm, specialist_model=llm))
     events, sid, service = await run_turns(team, ["el order DK-10490 el lon ghalat, 3ayez arga3o"])
     assert list(returns_dir.glob("R-*.json")) == []
     req = _calls(events, "adk_request_confirmation")[0]
@@ -107,8 +114,14 @@ async def test_return_request_waits_for_confirmation(rag_store, returns_dir):
     )
     async for _ in runner.run_async(user_id="u1", session_id=sid, new_message=yes):
         pass
-    saved = list(returns_dir.glob("R-*.json"))
-    assert len(saved) == 1 and "DK-10490" in saved[0].read_text(encoding="utf-8")
+    # From Lab 3b on, the MCP server stores the request as pending_approval in data/requests.db.
+    import sqlite3
+
+    from dukkan import config
+
+    with sqlite3.connect(config.REQUESTS_DB_PATH) as con:
+        rows = con.execute("SELECT order_id, status FROM return_requests WHERE order_id = 'DK-10490'").fetchall()
+    assert rows and all(r[1] == "pending_approval" for r in rows)
 
 
 async def test_complaints_agent_runs_the_lab_2b_workflow(rag_store, ticket_dir):

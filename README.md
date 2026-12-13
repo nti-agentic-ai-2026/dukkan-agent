@@ -20,6 +20,17 @@ adk web agents
 
 Open the address `adk web` prints, then pick an agent from the list.
 
+### Session 3 setup (once)
+
+```bash
+pip install -r requirements.txt       # adds the MCP Python SDK (v2), sqlglot and matplotlib
+python -m mcp_server.server           # Lab 3b: the Dukkan MCP server on http://127.0.0.1:8765/mcp (own terminal)
+```
+
+- From Session 3 on, every chat runs as the demo customer **C-1001** (`DEMO_CUSTOMER_ID`), who owns DK-10482, DK-10490, DK-10517 and DK-10533. Other customers' orders answer "not found".
+- **MCP Inspector** (optional, needs Node.js): `npx @modelcontextprotocol/inspector`, then connect with transport *Streamable HTTP* to `http://127.0.0.1:8765/mcp`. Without Node, `pytest tests/test_mcp_server.py` checks the same things.
+- **Ports blocked?** Set `MCP_TRANSPORT=stdio` in `.env`: ADK then starts the MCP server itself, no port needed.
+
 ### Session 2 setup (once)
 
 ```bash
@@ -48,6 +59,11 @@ python -m dukkan.rag.ingest           # chunk, embed and store the policies (Lab
 | `comparison/` | Lab 2c: the same agent in LangGraph and in LangChain |
 | `eval/` | Lab 2d: evaluation sets and `evaluate_rag.py` |
 | `docker-compose.yml` | Qdrant for Session 2 |
+| `dukkan/guardrails/` | Lab 3a: input check, redaction, security rules, wired in with ADK callbacks |
+| `eval/red_team.py` | Lab 3a: runs the red-team attacks in `eval/red_team_seed.jsonl` |
+| `mcp_server/` | Lab 3b: the Dukkan MCP server (order lookup, return requests, policy resources) |
+| `dukkan/mcp_tools.py` | Lab 3b: connects ADK agents to the MCP server |
+| `dukkan/analytics/`, `agents/dukkan_analytics/` | Lab 3c: the analytics agent with validated, read-only SQL and sandboxed charts |
 | `data/` | Synthetic store data: `orders.db`, policies (EN/AR), 60 customer messages |
 | `scripts/` | Rebuild the synthetic data |
 | `tests/` | `pytest` tests that run without API keys (a scripted model stands in) |
@@ -69,8 +85,11 @@ Every lab has a start branch and a solution branch. If you fall behind, check ou
 | 2b — plan-and-execute workflow | `lab-2b-start` | `lab-2b-solution` |
 | 2c — coordinator and specialists, framework comparison | `lab-2c-start` | `lab-2c-solution` |
 | 2d — RAG evaluation | `lab-2d-start` | `lab-2d-solution` |
+| 3a — red-teaming and guardrails | `lab-3a-start` | `lab-3a-solution` |
+| 3b — tools behind an MCP server | `lab-3b-start` | `lab-3b-solution` |
+| 3c — analytics agent over SQL | `lab-3c-start` | `lab-3c-solution` |
 
-`session-1-solution` and `session-2-solution` hold the official code at the end of each session.
+`session-1-solution`, `session-2-solution` and `session-3-solution` hold the official code at the end of each session.
 
 If your team repository was created from the template, get the new branches from the course repository:
 

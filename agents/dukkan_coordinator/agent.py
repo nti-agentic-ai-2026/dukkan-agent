@@ -1,8 +1,8 @@
 """Lab 2c: Dukkan as a team — one coordinator and three specialists.
 
     dukkan_coordinator (no tools: it only routes)
-      ├── order_agent       get_order_status                          read-only
-      ├── returns_agent     search_policies, create_return_request    writes need confirmation
+      ├── order_agent       get_order_status (MCP server)             read-only
+      ├── returns_agent     search_policies, create_return_request    writes need confirmation (MCP server)
       └── complaints_agent  the Lab 2b plan-and-execute workflow      tickets need confirmation
 
 The coordinator hands the conversation to one specialist with ADK's built-in
@@ -13,13 +13,13 @@ model, to spread the load when Gemini's free tier hits its rate limit); the
 coordinator uses DUKKAN_MODEL.
 """
 from google.adk import Agent
-from google.adk.tools import FunctionTool
 from google.genai import types
 
 from dukkan.config import get_model
 from dukkan.guardrails import attach_guardrails
 from dukkan.guardrails.prompt import SECURITY_RULES
-from dukkan.tools import create_return_request, get_order_status, search_policies
+from dukkan.mcp_tools import inject_customer_id, order_toolset, remember_order, returns_toolset
+from dukkan.tools import search_policies
 from dukkan_complaints.agent import build_complaint_flow
 
 LANGUAGE_RULE = "Reply in the customer's language style: English, Arabic, Egyptian dialect or Franco-Arabic."
@@ -39,8 +39,11 @@ def build_order_agent(model=None) -> Agent:
         ),
         instruction=f"""You answer questions about Dukkan orders. You are read-only: you can look orders up, nothing else.
 Always call get_order_status before saying anything about an order; never guess a status or a date.
+Leave customer_id empty: it is filled in for you from the logged-in session.
 If the order isn't found, ask the customer to check the number. {LANGUAGE_RULE} {HAND_BACK_RULE}""" + SECURITY,
-        tools=[get_order_status],
+        tools=[order_toolset()],  # Lab 3b: served by the Dukkan MCP server
+        before_tool_callback=inject_customer_id,
+        after_tool_callback=remember_order,
     )
 
 
@@ -58,8 +61,11 @@ def build_returns_agent(model=None) -> Agent:
 Call search_policies for every policy question, answer only from its results, and cite them as [doc section],
 e.g. [returns.en.md §2.1]. If the results are empty, say the policies don't cover it.
 Only after the policy allows a return, offer create_return_request (the customer confirms it); never promise a refund.
+Leave customer_id empty in create_return_request: it is filled in from the logged-in session. The request goes to
+staff as pending_approval; tell the customer that, and never say the return is approved.
 The order being discussed, if any: {{current_order?}}. {LANGUAGE_RULE} {HAND_BACK_RULE}""" + SECURITY,
-        tools=[search_policies, FunctionTool(create_return_request, require_confirmation=True)],
+        tools=[search_policies, returns_toolset()],  # Lab 3b: create_return_request lives on the MCP server
+        before_tool_callback=inject_customer_id,
     )
 
 

@@ -47,3 +47,33 @@ def returns_dir(tmp_path, monkeypatch):
 
     monkeypatch.setattr(db, "RETURNS_DIR", tmp_path)
     return tmp_path
+
+
+@pytest.fixture(scope="session", autouse=True)
+def mcp_server_url(tmp_path_factory):
+    """Lab 3b: run the Dukkan MCP server over Streamable HTTP on a free port for the whole test run,
+    with return requests stored in a temporary database."""
+    import socket
+    import threading
+    import time
+
+    import uvicorn
+
+    from dukkan import config
+
+    config.REQUESTS_DB_PATH = tmp_path_factory.mktemp("mcp") / "requests.db"
+    from mcp_server.server import mcp
+
+    s = socket.socket()
+    s.bind(("127.0.0.1", 0))
+    port = s.getsockname()[1]
+    s.close()
+    server = uvicorn.Server(uvicorn.Config(mcp.streamable_http_app(stateless_http=True), host="127.0.0.1", port=port, log_level="warning"))
+    thread = threading.Thread(target=server.run, daemon=True)
+    thread.start()
+    deadline = time.time() + 10
+    while not server.started and time.time() < deadline:
+        time.sleep(0.05)
+    config.MCP_SERVER_URL = f"http://127.0.0.1:{port}/mcp"
+    yield config.MCP_SERVER_URL
+    server.should_exit = True

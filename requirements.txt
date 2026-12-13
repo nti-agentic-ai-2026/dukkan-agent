@@ -13,5 +13,7 @@ sentence-transformers==6.3.0
 langgraph==1.2.25
 langchain==1.5.2
 langchain-litellm==0.12.0
+# Session 3: MCP server (Python SDK v2, spec 2026-07-28)
+mcp==2.3.0
 # The shared lab code (dukkan/ folder), installed in editable mode
 -e .

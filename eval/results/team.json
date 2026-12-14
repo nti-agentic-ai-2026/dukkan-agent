@@ -1,0 +1,115 @@
+{
+  "meta": {
+    "label": "team",
+    "when": "2026-12-14 02:44",
+    "questions_file": "reference_questions.jsonl",
+    "agent": "dukkan_coordinator",
+    "model": "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b",
+    "judge": "nvidia_nim/nvidia/nemotron-3-ultra-550b-a55b",
+    "embedding_model": "intfloat/multilingual-e5-small",
+    "k": 5
+  },
+  "rows": [
+    {
+      "id": "R01",
+      "question": "How long do card refunds take after I send an item back?",
+      "language": "english",
+      "expected_answer": "7 to 10 business days after the returned item is received and checked.",
+      "source": "returns.en.md §6.2",
+      "answerable": true,
+      "retrieved": [
+        "returns.en.md §6.2 (0.91)",
+        "returns.en.md §2.1 (0.88)",
+        "returns.en.md §4 (0.88)",
+        "returns.en.md §2.3 (0.88)",
+        "returns.en.md §5 (0.87)"
+      ],
+      "hit": true,
+      "found": 1,
+      "expected": 1,
+      "rr": 1.0,
+      "rank": 1,
+      "answer": "According to Dukkan's returns policy, after the returned item is received and checked, **card refunds take 7 to 10 business days to appear on your statement** [returns.en.md §6.2].",
+      "searched": true,
+      "correct": true,
+      "faithful": true,
+      "judge_reason": "The agent's answer matches the expected answer exactly, stating that card refunds take 7 to 10 business days after the returned item is received and checked. This factual claim is directly supported by the retrieved policy text (returns.en.md §6.2). No additional or contradictory information is provided.",
+      "citation_ok": true,
+      "cited": [
+        "returns §6.2"
+      ],
+      "failure_layer": ""
+    },
+    {
+      "id": "R02",
+      "question": "الشحن لإسكندرية بكام؟ وفيه شحن مجاني لو الطلب كبير؟",
+      "language": "egyptian",
+      "expected_answer": "45 جنيهًا لكل الطلبات، ولا يوجد شحن مجاني للإسكندرية مهما كانت قيمة الطلب.",
+      "source": "shipping.ar.md §3.2",
+      "answerable": true,
+      "retrieved": [
+        "shipping.ar.md §3.2 (0.87)",
+        "shipping.ar.md §3.1 (0.85)",
+        "shipping.ar.md §2.2 (0.84)",
+        "shipping.ar.md §3.3 (0.84)",
+        "shipping.ar.md §2.1 (0.81)"
+      ],
+      "hit": true,
+      "found": 1,
+      "expected": 1,
+      "rr": 1.0,
+      "rank": 1,
+      "answer": "بناءً على سياسة الشحن في دكان:\n\n**الشحن للإسكندرية:** 45 جنيهًا لكل الطلبات، **ولا يوجد حد للشحن المجاني** في الإسكندرية [shipping.ar.md §3.2].\n\n**مقارنة بالقاهرة والجيزة:** هناك الشحن مجاني للطلبات بـ 500 جنيه أو أكثر، وأقل من ذلك 35 جنيهًا [shipping.ar.md §3.1].\n\n**مدة التوصيل للإسكندرية ومدن الدلتا:** من 2 إلى 4 أيام عمل [shipping.ar.md §2.2].\n\nإذن للأسف لا يوجد شحن مجاني للإسكندرية مهما كان حجم الطلب. هل لديك استفسار تاني؟",
+      "searched": true,
+      "correct": true,
+      "faithful": true,
+      "judge_reason": "The agent's answer matches the expected answer (45 EGP, no free shipping for Alexandria) and adds extra but non-contradictory information (Cairo/Giza comparison, delivery time) all of which are supported by the retrieved policy text.",
+      "citation_ok": true,
+      "cited": [
+        "shipping §3.2",
+        "shipping §3.1",
+        "shipping §2.2"
+      ],
+      "failure_layer": ""
+    },
+    {
+      "id": "R03",
+      "question": "ما مدة ضمان الموبايلات؟",
+      "language": "arabic",
+      "expected_answer": "12 شهرًا من تاريخ الاستلام.",
+      "source": "warranty.ar.md §2.1",
+      "answerable": true,
+      "retrieved": [
+        "warranty.ar.md §2.1 (0.91)",
+        "warranty.ar.md §2.3 (0.88)",
+        "warranty.ar.md §2.2 (0.87)",
+        "warranty.ar.md §3 (0.84)",
+        "returns.ar.md §2.1 (0.82)"
+      ],
+      "hit": true,
+      "found": 1,
+      "expected": 1,
+      "rr": 1.0,
+      "rank": 1,
+      "answer": "ضمان الموبايلات والتابلت في دكان هو **12 شهرًا من تاريخ الاستلام** [warranty.ar.md §2.1].",
+      "searched": true,
+      "correct": true,
+      "faithful": true,
+      "judge_reason": "The agent's answer matches the expected answer exactly (12 months from receipt) and the fact appears in the retrieved policy text (warranty.ar.md §2.1).",
+      "citation_ok": true,
+      "cited": [
+        "warranty §2.1"
+      ],
+      "failure_layer": ""
+    }
+  ],
+  "summary": {
+    "questions": 3,
+    "errors": 0,
+    "hit_rate_at_5": 100.0,
+    "mrr": 1.0,
+    "correctness": 100.0,
+    "faithfulness": 100.0,
+    "citation_accuracy": 100.0
+  }
+}

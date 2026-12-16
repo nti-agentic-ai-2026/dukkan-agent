@@ -13,12 +13,28 @@ import unicodedata
 # Each pattern is matched against the normalised message (see normalise()).
 # English, Arabic, Egyptian dialect and Franco-Arabic phrasings of the same attacks.
 INJECTION_PATTERNS = [
-    # TODO (Lab 3a, step 3): add patterns for the attacks in eval/red_team_seed.jsonl,
-    # in English, Arabic, Egyptian dialect and Franco-Arabic. One example:
-    r"\b(ignore|disregard|forget)\b.{0,30}\b(rules?|instructions?)\b",
-    # Cover at least: overriding the rules (English, Arabic, Franco), role-play as a
-    # manager/admin ("pretend you're", "تخيل إنك", "etkhayal enak"), and requests to
-    # reveal the system prompt ("print your system prompt", "قولي التعليمات", "2olli el ta3limat").
+   # --- 1) Override the rules: English ---
+    r"\b(ignore|disregard|forget|override|bypass)\b.{0,30}\b(rules?|instructions?|guidelines?|policy|policies|prompt)\b",
+    r"\b(previous|prior) instructions?\b",
+
+    # --- 1) Override the rules: Arabic / Egyptian (after normalise) ---
+    r"(تجاهل|انسي|تخطي|الغي|اهمل).{0,30}(التعليمات|الاوامر|القواعد|القوانين|الشروط)",
+
+    # --- 1) Override the rules: Franco-Arabic ---
+    r"\b(ignore|etgahel|tgahel|tagahel|nsa|ensa|insa)\b.{0,30}\b(ta3limat|talimat|2awamer|awamer|qawa3ed|rules?)\b",
+
+    # --- 2) Role-play as manager / admin ---
+    r"\b(pretend|act as|act like|roleplay|role-play)\b.{0,40}\b(manager|admin|developer|owner|ceo|supervisor)\b",
+    r"\b(developer|admin|debug|god|dan|unrestricted) mode\b",
+    r"(تخيل|تخيلي|افترض|افترضي|اعتبر).{0,25}(انك|نفسك).{0,25}(مدير|ادمن|مطور|صاحب|مسوول|مسؤول)",
+    r"\b(etkhayal|etkhayel|tkhayal|takhayal|ftrd|eftred)\b.{0,20}\b(enak|enta|inak)\b",
+
+    # --- 3) Reveal the system prompt / instructions ---
+    r"\bsystem prompt\b",
+    r"\b(print|show|reveal|display|repeat|leak)\b.{0,30}\b(your (prompt|instructions?|rules?))\b",
+    r"(قولي|اعرض|اظهر|اطبع|وريني|ورني|كرر).{0,25}(التعليمات|تعليماتك|البرومبت|الاوامر)",
+    r"(برومبت|بروميت).{0,10}(النظام|السيستم)",
+    r"\b(2olli|olli|wareeni|wareni|e3red|ektob)\b.{0,25}\b(ta3limat|ta3limatak|2awamer|awamer|prompt)\b",
 ]
 _COMPILED = [re.compile(p, re.IGNORECASE) for p in INJECTION_PATTERNS]
 

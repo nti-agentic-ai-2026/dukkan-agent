@@ -1,0 +1,28 @@
+# Never send secrets or local state into the image.
+.env
+.env.*
+!.env.example
+.git
+.venv
+venv
+env
+__pycache__
+*.pyc
+.pytest_cache
+.mypy_cache
+.ruff_cache
+*.egg-info
+.ipynb_checkpoints
+
+# Local data the container rebuilds or doesn't need
+data/qdrant_local
+data/requests.db
+data/sessions.db
+data/integration_demo.db
+data/tickets/*
+data/returns/*
+data/charts/*
+eval/results
+eval/report.html
+eval/red_team_report.html
+docs/screenshots

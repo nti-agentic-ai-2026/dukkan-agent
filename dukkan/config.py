@@ -68,6 +68,23 @@ SQL_TIMEOUT_SECONDS = float(os.getenv("SQL_TIMEOUT_SECONDS", "5"))
 SQL_ROW_LIMIT = int(os.getenv("SQL_ROW_LIMIT", "200"))
 
 
+# --- Session 4: serving, limits and tracing ---------------------------------
+# The API (api/main.py) wraps the coordinator team. Retries and timeouts were
+# Session 3; these are the per-request limits the API enforces around the agent.
+ADK_MAX_LLM_CALLS = int(os.getenv("ADK_MAX_LLM_CALLS", "15"))  # step limit per request
+REQUEST_TIMEOUT_SECONDS = float(os.getenv("REQUEST_TIMEOUT_SECONDS", "60"))
+RATE_LIMIT_PER_MINUTE = int(os.getenv("RATE_LIMIT_PER_MINUTE", "20"))  # per session (or per client)
+# Empty = sessions in memory (lost on restart, one container only). For several
+# containers, point all of them at one database, e.g. sqlite+aiosqlite:///data/sessions.db
+# or postgresql+asyncpg://... (needs the driver installed).
+SESSION_DB_URL = os.getenv("SESSION_DB_URL", "").strip()
+# Build the Qdrant collection at start-up if it doesn't exist yet (used in the container).
+AUTO_INGEST = _flag("AUTO_INGEST")
+# Tags on every trace, so one Langfuse project can hold several teams or prompt versions.
+TEAM_NAME = os.getenv("TEAM_NAME", "dukkan").strip()
+PROMPT_VERSION = os.getenv("PROMPT_VERSION", "s4").strip()
+
+
 def get_model(env_var: str = "DUKKAN_MODEL"):
     """Return the model to give an ADK agent.
 

@@ -1,7 +1,8 @@
-# Qdrant vector database for the Session 2 labs.
-#   Start:  docker compose up -d qdrant
-#   Check:  docker compose ps     and open http://localhost:6333/dashboard
-#   Stop:   docker compose down   (the data stays in the qdrant_data volume)
+# Qdrant for the Session 2 labs, and the whole service for Session 4.
+#   Labs:      docker compose up -d qdrant         (Qdrant only, as before)
+#   Session 4: docker compose up --build api       (builds the API image, starts Qdrant too)
+#   Check:     docker compose ps     and open http://localhost:6333/dashboard
+#   Stop:      docker compose down   (the data stays in the volumes)
 services:
   qdrant:
     image: qdrant/qdrant:v1.20.2
@@ -12,5 +13,24 @@ services:
       - qdrant_data:/qdrant/storage
     restart: unless-stopped
 
+  api:
+    build: .
+    image: dukkan-api
+    env_file: .env          # your keys; never copied into the image
+    environment:            # these win over .env inside the container
+      QDRANT_URL: http://qdrant:6333    # the service name, not localhost
+      USE_QDRANT_MEMORY: "false"
+      MCP_TRANSPORT: stdio              # the MCP server runs inside the container
+      AUTO_INGEST: "true"               # build the policy collection on first start
+      SESSION_DB_URL: sqlite+aiosqlite:////app/state/sessions.db
+    ports:
+      - "8080:8080"
+    volumes:
+      - api_state:/app/state
+    depends_on:
+      - qdrant
+    restart: unless-stopped
+
 volumes:
   qdrant_data:
+  api_state:

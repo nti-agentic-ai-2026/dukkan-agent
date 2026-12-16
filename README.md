@@ -20,6 +20,18 @@ adk web agents
 
 Open the address `adk web` prints, then pick an agent from the list.
 
+### Session 4: run it as a service
+
+```bash
+pip install -r requirements.txt       # adds FastAPI, Langfuse and the ADK tracing instrumentor
+python scripts/check_session4.py      # Docker, packages, model and Langfuse keys
+uvicorn api.main:app --port 8080      # the API on your laptop: http://localhost:8080/docs
+docker compose up --build api         # the same in a container, with Qdrant and the MCP server inside
+python eval/run.py --url http://localhost:8080 --limit 3   # an evaluation set against the running API
+```
+
+Step by step, with tracing and your capstone: [`docs/deploy_dry_run.md`](docs/deploy_dry_run.md). Files for your capstone: [`templates/deploy/`](templates/deploy/README.md).
+
 ### Session 3 setup (once)
 
 ```bash
@@ -58,12 +70,18 @@ python -m dukkan.rag.ingest           # chunk, embed and store the policies (Lab
 | `dukkan/rag/` | Retrieval: chunking, embeddings, Qdrant, ingestion, `search_policies` |
 | `comparison/` | Lab 2c: the same agent in LangGraph and in LangChain |
 | `eval/` | Lab 2d: evaluation sets and `evaluate_rag.py` |
-| `docker-compose.yml` | Qdrant for Session 2 |
+| `docker-compose.yml` | Qdrant (Session 2), and the API service (Session 4) |
 | `dukkan/guardrails/` | Lab 3a: input check, redaction, security rules, wired in with ADK callbacks |
 | `eval/red_team.py` | Lab 3a: runs the red-team attacks in `eval/red_team_seed.jsonl` |
 | `mcp_server/` | Lab 3b: the Dukkan MCP server (order lookup, return requests, policy resources) |
 | `dukkan/mcp_tools.py` | Lab 3b: connects ADK agents to the MCP server |
 | `dukkan/analytics/`, `agents/dukkan_analytics/` | Lab 3c: the analytics agent with validated, read-only SQL and sandboxed charts |
+| `api/`, `dukkan/service.py` | Session 4: the FastAPI service around the coordinator team (`/health`, `/chat`, `/confirm`, `/chat/stream`) |
+| `observability.py` | Session 4: Langfuse tracing with personal data masked |
+| `Dockerfile`, `.dockerignore` | Session 4: the container image (keys come in at run time, never baked in) |
+| `eval/run.py` | Session 4: runs an evaluation set against the running API |
+| `templates/deploy/` | Lab 4: the same API, tracing and Docker files, made generic for your capstone |
+| `docs/deploy_dry_run.md` | Session 4: the deployment dry run, step by step |
 | `data/` | Synthetic store data: `orders.db`, policies (EN/AR), 60 customer messages |
 | `scripts/` | Rebuild the synthetic data |
 | `tests/` | `pytest` tests that run without API keys (a scripted model stands in) |
@@ -88,8 +106,9 @@ Every lab has a start branch and a solution branch. If you fall behind, check ou
 | 3a — red-teaming and guardrails | `lab-3a-start` | `lab-3a-solution` |
 | 3b — tools behind an MCP server | `lab-3b-start` | `lab-3b-solution` |
 | 3c — analytics agent over SQL | `lab-3c-start` | `lab-3c-solution` |
+| 4 — ship your capstone | your `capstone` branch | `session-4-solution` (`templates/deploy/` to copy) |
 
-`session-1-solution`, `session-2-solution` and `session-3-solution` hold the official code at the end of each session.
+`session-1-solution` to `session-4-solution` hold the official code at the end of each session.
 
 If your team repository was created from the template, get the new branches from the course repository:
 

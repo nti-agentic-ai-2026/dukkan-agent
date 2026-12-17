@@ -1,4 +1,14 @@
 """Dukkan's retention specialist, also available directly in ADK Web."""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
+from dotenv import load_dotenv
+load_dotenv()
+
+from observability import setup_tracing
+setup_tracing()
 from google.adk import Agent
 
 from dukkan.config import get_model
@@ -64,3 +74,5 @@ def build_retention_agent(model=None, *, standalone: bool = False) -> Agent:
 
 
 root_agent = attach_guardrails(build_retention_agent(standalone=True))
+
+

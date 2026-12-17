@@ -55,6 +55,7 @@ Message: Do you deliver to Aswan?
 {"intent": "other", "language": "english", "order_id": null, "urgency": "low"}
 """
 
+
 root_agent = Agent(
     name="dukkan_extractor",
     model=get_model(),
@@ -62,4 +63,5 @@ root_agent = Agent(
     instruction=INSTRUCTION,
     output_schema=MessageIntent,
     generate_content_config=types.GenerateContentConfig(temperature=0.0),
+)
 )

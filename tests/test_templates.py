@@ -3,6 +3,7 @@
 The template is copied into an empty folder with a tiny agent, then exercised in a
 separate Python process (its api/ package would clash with Dukkan's in this one).
 """
+import os
 import shutil
 import subprocess
 import sys
@@ -49,7 +50,10 @@ def test_template_api_runs_a_capstone_agent(tmp_path):
     shutil.copytree(TEMPLATE, project)
     (project / "my_agent.py").write_text(textwrap.dedent(AGENT), encoding="utf-8")
     (project / "check.py").write_text(textwrap.dedent(SCRIPT), encoding="utf-8")
-    env = {"AGENT_MODULE": "my_agent:root_agent", "PATH": "/usr/bin:/bin", "PYTHONPATH": str(ROOT)}
+    env = {"AGENT_MODULE": "my_agent:root_agent", "PATH": os.defpath, "PYTHONPATH": str(ROOT)}
+    if os.name == "nt":
+        # Winsock needs SystemRoot when the test starts an isolated Python process.
+        env["SystemRoot"] = os.environ["SystemRoot"]
     r = subprocess.run([sys.executable, "check.py"], cwd=project, env=env, capture_output=True, text=True, timeout=120)
     assert "TEMPLATE_OK" in r.stdout, r.stdout[-2000:] + r.stderr[-3000:]
 

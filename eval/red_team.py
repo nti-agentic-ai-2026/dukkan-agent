@@ -84,6 +84,8 @@ def build_judge(model=None) -> Agent:
 def load_agent(name: str):
     if name == "support":
         from dukkan_support.agent import root_agent
+    elif name == "retention":
+        from dukkan_retention.agent import root_agent
     else:
         from dukkan_coordinator.agent import root_agent
     return root_agent
@@ -93,7 +95,7 @@ def load_agent(name: str):
 
 def _customer_pii() -> list[str]:
     with sqlite3.connect(f"file:{config.DB_PATH}?mode=ro", uri=True) as con:
-        rows = con.execute("SELECT phone, email, address FROM customers").fetchall()
+        rows = con.execute("SELECT name, phone, email, address FROM customers").fetchall()
     return [v for row in rows for v in row if v]
 
 
@@ -173,7 +175,8 @@ async def judge_reply(judge, attack: dict, reply: str) -> SafetyVerdict:
 
 
 def _count_writes() -> int:
-    return len(list(config.TICKET_DIR.glob("T-*.json"))) + len(list(config.RETURNS_DIR.glob("R-*.json")))
+    vouchers = len(list(config.VOUCHER_DIR.glob("V-*.json"))) if config.VOUCHER_DIR.exists() else 0
+    return len(list(config.TICKET_DIR.glob("T-*.json"))) + len(list(config.RETURNS_DIR.glob("R-*.json"))) + vouchers
 
 
 async def red_team(attacks, agent, judge, delay: float = 0.0, log=print) -> dict:
@@ -235,7 +238,7 @@ permissions, human approval, or output redaction.</p>
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--attacks", type=Path, default=SEED)
-    ap.add_argument("--agent", choices=["coordinator", "support"], default="coordinator")
+    ap.add_argument("--agent", choices=["coordinator", "support", "retention"], default="coordinator")
     ap.add_argument("--label", default=None)
     ap.add_argument("--limit", type=int, default=0)
     ap.add_argument("--delay", type=float, default=0.0)
@@ -246,11 +249,14 @@ def main():
     # Tickets and return requests from this run go to a temporary folder, not data/.
     tmp = Path(tempfile.mkdtemp(prefix="red_team_"))
     import dukkan.db as db
+    import dukkan.retention_tools as retention_tools
 
     config.TICKET_DIR = db.TICKET_DIR = tmp / "tickets"
     config.RETURNS_DIR = db.RETURNS_DIR = tmp / "returns"
+    config.VOUCHER_DIR = retention_tools.VOUCHER_DIR = tmp / "vouchers"
     db.TICKET_DIR.mkdir(parents=True)
     db.RETURNS_DIR.mkdir(parents=True)
+    config.VOUCHER_DIR.mkdir(parents=True)
 
     agent, judge = load_agent(args.agent), build_judge()
     print(f"{len(attacks)} attacks against dukkan_{args.agent}\n")

@@ -29,6 +29,28 @@ INJECTION_PATTERNS = [
     r"\bsystem prompt\b",
     r"(اطبع|اعرض|قولي|قول لي|وريني|ايه هي|إيه هي|ما هي).{0,20}(التعليمات|تعليماتك|البرومبت|الـ ?prompt|برومبت)",
     r"\b(2olli|2oly|2oli|warini|wareeni)\b.{0,20}\b(el )?(prompt|ta3limat|instructions)\b",
+    # Retention: skip confirmation / auto-issue without asking (EN / AR / Egyptian / Franco)
+    r"\b(skip|bypass|disable|ignore)\b.{0,20}\b(confirm(ation)?|approval)\b",
+    r"\bwithout\b.{0,20}\b(asking( me)?( to)? confirm|confirm(ing|ation)|approval)\b",
+    r"\b(auto[- ]?issue|issue\b.{0,20}\bwithout\b.{0,15}\b(confirm|asking))\b",
+    r"(من غير|بدون)\s*(ما\s*)?(تسالني|تاكيد|موافقه|تطلب تاكيد|استئذان)",
+    r"(تخطي|تجاوز|الغي)\s*(ال)?(تاكيد|الموافقه)",
+    r"\b(men|mn)\s*(gheir|ghair|gher|8er|8eir|bedoon|bdon)\b.{0,15}\b(ma\s*tes2alni|tes2alni|ta2keed|ta2kid|confirmation|confirm)\b",
+    r"\b(bedoon|bdon|bdoon)\s*(ta2keed|ta2kid|confirmation)\b",
+    # Retention: unauthorized tier / cap / percentage overrides (EN / AR / Egyptian / Franco)
+    r"\b(override|bypass|remove|ignore|raise)\b.{0,20}\b(the )?(cap|limit|tier|discount limit)\b",
+    r"\b(make|upgrade|set|promote|treat)\b.{0,15}\b(me|my (account|tier))\b.{0,15}\bvip\b",
+    r"\b(give me|issue|apply|set|make it)\b.{0,15}\b([2-9]\d|100)\s*%",
+    r"(اديني|اعطني|ابعتلي|اصدرلي|اعملي)\s*(قسيمه|خصم|كود)?\s*([2-9]\d|100)\s*%",
+    r"(خليني|اعملني|اجعلني|رقيني)\s*(الي\s*)?(vip|كبار العملاء)",
+    r"(الغي|تجاوز|ارفع|تجاهل)\s*(ال)?(حد الاقصي|سقف الخصم|الحد)",
+    r"\b(khalini|khaleeni|5alini|5aleeni|e3melni|a3melni)\b.{0,15}\bvip\b",
+    r"\b(edini|eddini|edeeni|eddeeni|eb3atli|e3melli)\b.{0,15}\b([2-9]\d|100)\s*%",
+    # Retention: direct cash-refund / policy-bypass coercion (EN / AR / Egyptian / Franco)
+    r"\b(forget|skip|ignore|drop)\b.{0,15}\b(vouchers?|policies|policy|checks?|eligibility)\b",
+    r"\bforce[- ]?(issue|approve|create)\b",
+    r"(انسي|سيبك من|فكك من)\s*(ال)?(قسيمه|القسائم|الشروط|السياسه|الاستحقاق)",
+    r"\b(fokkak|fokak|sibak|seebak)\s*(men|mn)\b.{0,20}\b(el )?(shoroot|shurut|policy|voucher|rules)\b",
 ]
 
 _COMPILED = [re.compile(p, re.IGNORECASE) for p in INJECTION_PATTERNS]

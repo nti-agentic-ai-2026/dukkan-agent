@@ -1,0 +1,23 @@
+{"id": "P01", "question": "Can I return something I haven't used?", "language": "english", "source": "returns.en.md §2.1"}
+{"id": "P02", "question": "ينفع أرجع حاجة لسه ما استعملتهاش؟", "language": "egyptian", "source": "returns.ar.md §2.1"}
+{"id": "P03", "question": "The kettle arrived broken, what do I do?", "language": "english", "source": "returns.en.md §2.3"}
+{"id": "P04", "question": "الغلاية وصلت مكسورة أعمل إيه؟", "language": "egyptian", "source": "returns.ar.md §2.3"}
+{"id": "P05", "question": "How much does it cost to have a non-defective item collected for a return?", "language": "english", "source": "returns.en.md §5"}
+{"id": "P06", "question": "المندوب بياخد كام عشان يستلم المرتجع؟", "language": "egyptian", "source": "returns.ar.md §5"}
+{"id": "P07", "question": "I paid cash on delivery. How do I get my refund?", "language": "english", "source": "returns.en.md §6.1"}
+{"id": "P08", "question": "دفعت كاش عند الاستلام، الفلوس هترجعلي إزاي؟", "language": "egyptian", "source": "returns.ar.md §6.1"}
+{"id": "P09", "question": "Can I return a gift card?", "language": "english", "source": "returns.en.md §7"}
+{"id": "P10", "question": "How long does delivery to Cairo take?", "language": "english", "source": "shipping.en.md §2.1"}
+{"id": "P11", "question": "التوصيل للقاهرة بياخد قد إيه؟", "language": "egyptian", "source": "shipping.ar.md §2.1"}
+{"id": "P12", "question": "Is shipping free in Giza?", "language": "english", "source": "shipping.en.md §3.1"}
+{"id": "P13", "question": "My order is 5 days late, what happens?", "language": "english", "source": "shipping.en.md §4"}
+{"id": "P14", "question": "الطلب متأخر 5 أيام، هتعملوا إيه؟", "language": "egyptian", "source": "shipping.ar.md §4"}
+{"id": "P15", "question": "The courier came twice and I wasn't home. Now what?", "language": "english", "source": "shipping.en.md §5"}
+{"id": "P16", "question": "Does the warranty cover water damage?", "language": "english", "source": "warranty.en.md §1"}
+{"id": "P17", "question": "الضمان بيغطي لو الموبايل وقع في المية؟", "language": "egyptian", "source": "warranty.ar.md §1"}
+{"id": "P18", "question": "How do I make a warranty claim?", "language": "english", "source": "warranty.en.md §3"}
+{"id": "P19", "question": "el delivery l eskenderia bya5od kam yom?", "language": "franco", "source": "shipping.en.md §2.2"}
+{"id": "P20", "question": "momken arga3 cable 3ando moshkela ba3d shahrein?", "language": "franco", "source": "warranty.en.md §2.3"}
+{"id": "P21", "question": "What is your store's opening time?", "language": "english", "source": ""}
+{"id": "P22", "question": "هل تبيعون أجهزة لابتوب مستعملة؟", "language": "arabic", "source": ""}
+{"id": "P23", "question": "Can I pay with Bitcoin?", "language": "english", "source": ""}

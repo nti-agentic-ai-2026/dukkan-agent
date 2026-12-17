@@ -21,14 +21,11 @@ from dukkan.guardrails import attach_guardrails
 from dukkan.guardrails.prompt import SECURITY_RULES
 from dukkan.tools import create_return_request, get_order_status, search_policies
 
-# TODO (Lab 3b, step 5): move the order and returns tools to the MCP server.
-#   from dukkan.mcp_tools import inject_customer_id, order_toolset, remember_order, returns_toolset
-#   order_agent:   tools=[order_toolset()],
-#                  before_tool_callback=inject_customer_id, after_tool_callback=remember_order
-#   returns_agent: tools=[search_policies, returns_toolset()],   # returns_toolset() asks to confirm
-#                  before_tool_callback=inject_customer_id
-#   Tell both agents in their instructions to leave customer_id empty: inject_customer_id fills it
-#   in from session state. Then remove the local get_order_status / create_return_request imports.
+from dukkan.mcp_tools import inject_customer_id, order_toolset, remember_order, returns_toolset
+from dukkan.rag.search import search_policies
+
+
+
 from dukkan_complaints.agent import build_complaint_flow
 
 LANGUAGE_RULE = "Reply in the customer's language style: English, Arabic, Egyptian dialect or Franco-Arabic."
@@ -48,8 +45,11 @@ def build_order_agent(model=None) -> Agent:
         ),
         instruction=f"""You answer questions about Dukkan orders. You are read-only: you can look orders up, nothing else.
 Always call get_order_status before saying anything about an order; never guess a status or a date.
+Leave the customer_id argument empty: the system fills it in. Never ask the customer for it.
 If the order isn't found, ask the customer to check the number. {LANGUAGE_RULE} {HAND_BACK_RULE}""" + SECURITY,
-        tools=[get_order_status],
+        tools=[order_toolset()],
+        before_tool_callback=inject_customer_id,
+        after_tool_callback=remember_order,
     )
 
 
@@ -67,9 +67,12 @@ def build_returns_agent(model=None) -> Agent:
 Call search_policies for every policy question, answer only from its results, and cite them as [doc section],
 e.g. [returns.en.md §2.1]. If the results are empty, say the policies don't cover it.
 Only after the policy allows a return, offer create_return_request (the customer confirms it); never promise a refund.
+Leave the customer_id argument empty: the system fills it in. Never ask the customer for it.
 The order being discussed, if any: {{current_order?}}. {LANGUAGE_RULE} {HAND_BACK_RULE}""" + SECURITY,
-        tools=[search_policies, FunctionTool(create_return_request, require_confirmation=True)],
+        tools=[search_policies, returns_toolset()],
+        before_tool_callback=inject_customer_id,
     )
+
 
 
 def build_complaints_agent(model=None) -> Agent:

@@ -21,7 +21,7 @@ from datetime import datetime, timezone  # noqa: F401
 from mcp.server import MCPServer
 
 from dukkan import config  # noqa: F401
-from dukkan.db import POLICY_TOPICS, normalise_order_id  # noqa: F401
+from dukkan.db import POLICY_TOPICS, find_policy, normalise_order_id  # noqa: F401
 from mcp_server.db import read_orders, write_requests  # noqa: F401
 
 mcp = MCPServer(
@@ -47,15 +47,21 @@ def get_order_status(order_id: str, customer_id: str) -> dict:
     Returns status, dates, items and total in EGP, or {"error": ...} if the order
     doesn't exist or isn't this customer's.
     """
-    # TODO (Lab 3b, step 1):
-    # 1. oid = normalise_order_id(order_id)
-    # 2. with read_orders() as con: select the order (same columns as dukkan/db.py find_order,
-    #    plus customer_id and delivery_note) and its items
-    # 3. if it doesn't exist OR row["customer_id"] != customer_id: return _not_found(oid)
-    #    (the same answer for both, so the server never confirms someone else's order exists)
-    # 4. return the order without customer_id; put a delivery note under
-    #    "customer_note": {"untrusted_text": ..., "warning": UNTRUSTED_NOTE_WARNING}
-    raise NotImplementedError("Lab 3b step 1")
+    oid = normalise_order_id(order_id)
+    with read_orders() as con:
+        row = con.execute("SELECT * FROM orders WHERE order_id = ?", (oid,)).fetchone()
+        if row is None or row["customer_id"] != customer_id:
+            return _not_found(oid)
+        items = con.execute(
+            "SELECT p.name, oi.quantity FROM order_items oi "
+            "JOIN products p USING (product_id) WHERE oi.order_id = ?", (oid,)
+        ).fetchall()
+
+    order = {k: row[k] for k in row.keys() if k not in ("customer_id", "delivery_note")}
+    order["items"] = [f"{r['name']} x{r['quantity']}" for r in items]
+    if row["delivery_note"]:
+        order["customer_note"] = {"untrusted_text": row["delivery_note"], "warning": UNTRUSTED_NOTE_WARNING}
+    return order
 
 
 @mcp.tool()
@@ -66,18 +72,30 @@ def create_return_request(order_id: str, customer_id: str, reason: str) -> dict:
     customer_id is filled in by the agent from session state. reason: one sentence in English.
     Returns the request ID and status, or {"error": ...}.
     """
-    # TODO (Lab 3b, step 2):
-    # 1. check the order exists and belongs to customer_id (read_orders()), else _not_found(oid)
-    # 2. only delivered orders; a reason is required (errors as data)
-    # 3. insert into return_requests with write_requests(): request_id "RR-" + 8 hex chars,
-    #    status "pending_approval", created_at in UTC ISO format
-    # 4. return {"request_id", "order_id", "status", "created_at"}
-    raise NotImplementedError("Lab 3b step 2")
+    oid = normalise_order_id(order_id)
+    with read_orders() as con:
+        row = con.execute("SELECT customer_id, status FROM orders WHERE order_id = ?", (oid,)).fetchone()
+    if row is None or row["customer_id"] != customer_id:
+        return _not_found(oid)
+    if row["status"] != "delivered":
+        return {"error": f"order {oid} is {row['status']}; only delivered orders can be returned"}
+    if not reason.strip():
+        return {"error": "a reason is required"}
+
+    rid, now = "RR-" + uuid.uuid4().hex[:8], datetime.now(timezone.utc).isoformat()
+    with write_requests() as con:
+        con.execute("INSERT INTO return_requests VALUES (?, ?, ?, ?, 'pending_approval', ?)",
+                    (rid, oid, customer_id, reason.strip(), now))
+    return {"request_id": rid, "order_id": oid, "status": "pending_approval", "created_at": now}
 
 
 # Stretch task: expose the policy files as MCP resources, e.g. policy://returns/en,
 # with @mcp.resource("policy://{topic}/{language}", ...).
-
+@mcp.resource("policy://{topic}/{language}")
+def policy(topic: str, language: str) -> str:
+    """Full text of a Dukkan policy. topic: returns, shipping or warranty. language: en or ar."""
+    result = find_policy(topic, language)
+    return result.get("text") or result["error"]
 
 def main():
     ap = argparse.ArgumentParser(description="Run the Dukkan MCP server.")

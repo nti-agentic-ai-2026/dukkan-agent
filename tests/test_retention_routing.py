@@ -42,6 +42,25 @@ async def test_routing_runner_recognises_retention():
     assert result["picked"] == case["expected"]
 
 
+async def test_order_followup_reaches_retention_with_the_same_order(monkeypatch):
+    monkeypatch.setattr(config, "DEMO_CUSTOMER_ID", "C-1001")
+    team = team_with(
+        call("transfer_to_agent", agent_name="order_agent"),
+        call("get_order_status", order_id="DK-10517"),
+        text("Your delivery was late."),
+        call("transfer_to_agent", agent_name="dukkan_coordinator"),
+        call("transfer_to_agent", agent_name="dukkan_retention"),
+        text("I can check eligibility for that order."),
+    )
+    service = AgentService(team)
+    first = await service.run_agent(None, "Where is DK-10517?")
+    followup = await service.run_agent(first.session_id, "Can I get compensation for the delay?")
+    assert first.agents == ["dukkan_coordinator", "order_agent"]
+    assert followup.agents == ["order_agent", "dukkan_coordinator", "dukkan_retention"]
+    assert "DK-10517" in team.model.requests[-1].config.system_instruction
+    assert not followup.pending
+
+
 async def test_real_history_eligibility_and_change_of_topic(monkeypatch):
     monkeypatch.setattr(config, "DEMO_CUSTOMER_ID", "C-1001")
     team = team_with(

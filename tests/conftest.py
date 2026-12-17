@@ -61,7 +61,10 @@ def mcp_server_url(tmp_path_factory):
 
     from dukkan import config
 
-    config.REQUESTS_DB_PATH = tmp_path_factory.mktemp("mcp") / "requests.db"
+    # A developer's stdio setting would spawn a second server using data/requests.db.
+    patch = pytest.MonkeyPatch()
+    patch.setattr(config, "MCP_TRANSPORT", "http")
+    patch.setattr(config, "REQUESTS_DB_PATH", tmp_path_factory.mktemp("mcp") / "requests.db")
     from mcp_server.server import mcp
 
     s = socket.socket()
@@ -74,6 +77,10 @@ def mcp_server_url(tmp_path_factory):
     deadline = time.time() + 10
     while not server.started and time.time() < deadline:
         time.sleep(0.05)
-    config.MCP_SERVER_URL = f"http://127.0.0.1:{port}/mcp"
-    yield config.MCP_SERVER_URL
-    server.should_exit = True
+    patch.setattr(config, "MCP_SERVER_URL", f"http://127.0.0.1:{port}/mcp")
+    try:
+        yield config.MCP_SERVER_URL
+    finally:
+        server.should_exit = True
+        thread.join(timeout=5)
+        patch.undo()

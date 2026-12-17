@@ -69,7 +69,10 @@ def search_policy_chunks(query: str, language: str, *, topic: str | None = None)
         conditions.append(models.FieldCondition(key="language", match=models.MatchValue(value=lang)))
     if topic:
         conditions.append(models.FieldCondition(key="topic", match=models.MatchValue(value=topic)))
-    query_filter = models.Filter(must=conditions) if conditions else None
+    # Group 2: without a topic, leave the promotions chunks out, so the other agents'
+    # results stay exactly as they were before promotions.*.md existed.
+    must_not = [] if topic else [models.FieldCondition(key="topic", match=models.MatchValue(value="promotions"))]
+    query_filter = models.Filter(must=conditions, must_not=must_not)
 
     reranker = get_reranker()
     try:

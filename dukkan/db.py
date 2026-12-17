@@ -12,7 +12,7 @@ from datetime import datetime, timezone
 from dukkan.config import DB_PATH, POLICY_DIR, RETURNS_DIR, TICKET_DIR
 
 ORDER_ID_RE = re.compile(r"^DK-\d{5}$")
-POLICY_TOPICS = ("returns", "shipping", "warranty")
+POLICY_TOPICS = ("returns", "shipping", "warranty", "promotions")
 
 
 def normalise_order_id(raw: str) -> str:

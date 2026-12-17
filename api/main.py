@@ -22,6 +22,7 @@ Interactive docs: http://localhost:8080/docs
 from __future__ import annotations
 
 import asyncio
+import importlib
 import json
 import logging
 import os
@@ -57,6 +58,9 @@ STATUS_MESSAGES = {
     "complaint_flow": "Planning the next steps…",
     "create_ticket": "Preparing a ticket for the team…",
     "create_return_request": "Preparing a return request…",
+    "get_customer_retention_profile": "Checking your loyalty profile…",
+    "check_voucher_eligibility": "Checking voucher eligibility…",
+    "issue_retention_voucher": "Preparing your retention voucher…",
 }
 
 
@@ -95,10 +99,11 @@ class RateLimiter:
 
 
 def load_root_agent():
-    """The agent the API serves: the Dukkan coordinator team, with its guardrails (Lab 3a/3b)."""
-    from dukkan_coordinator.agent import root_agent
-
-    return root_agent
+    """The agent the API serves (defaults to the Dukkan coordinator team; override via AGENT_MODULE)."""
+    spec = os.getenv("AGENT_MODULE", "dukkan_coordinator.agent:root_agent")
+    mod_name, _, attr = spec.partition(":")
+    mod = importlib.import_module(mod_name)
+    return getattr(mod, attr or "root_agent")
 
 
 def ensure_policies_ingested() -> None:

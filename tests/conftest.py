@@ -49,6 +49,16 @@ def returns_dir(tmp_path, monkeypatch):
     return tmp_path
 
 
+@pytest.fixture
+def voucher_dir(tmp_path, monkeypatch):
+    """Send retention vouchers to a temporary folder so tests never touch data/vouchers/."""
+    from dukkan import config, retention_tools
+
+    monkeypatch.setattr(config, "VOUCHER_DIR", tmp_path)
+    monkeypatch.setattr(retention_tools, "VOUCHER_DIR", tmp_path)
+    return tmp_path
+
+
 @pytest.fixture(scope="session", autouse=True)
 def mcp_server_url(tmp_path_factory):
     """Lab 3b: run the Dukkan MCP server over Streamable HTTP on a free port for the whole test run,

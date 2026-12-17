@@ -21,6 +21,7 @@ from dukkan.guardrails.prompt import SECURITY_RULES
 from dukkan.mcp_tools import inject_customer_id, order_toolset, remember_order, returns_toolset
 from dukkan.tools import search_policies
 from dukkan_complaints.agent import build_complaint_flow
+from dukkan_retention.agent import build_retention_agent
 
 LANGUAGE_RULE = "Reply in the customer's language style: English, Arabic, Egyptian dialect or Franco-Arabic."
 HAND_BACK_RULE = "If the customer asks about something outside your job, transfer back to dukkan_coordinator."
@@ -96,12 +97,16 @@ Read the customer's message and transfer to exactly one specialist:
   (shipping fees, delivery times, warranty), even without an order ID.
 - complaints_agent: something went wrong and needs a person or several steps: damaged items,
   rude couriers, billing problems, being charged twice.
+- retention_agent: loyalty tier / VIP status, promo codes, and compensation or discount vouchers for
+  late or delayed orders.
 
 Rules:
 - Messages may be in English, Arabic, Egyptian dialect or Franco-Arabic (Arabic in Latin letters with
   digits: 3 = ع, 7 = ح, 2 = ء). Route by meaning, not by language. "arga3" means return, "abadel" exchange.
 - A wrong size or colour is a return or exchange (returns_agent), not a complaint.
-- Late order only, with an order ID: order_agent. Late plus damage, rudeness or billing: complaints_agent.
+- Late order tracking only (where is it?): order_agent. Asking for a promo, VIP status, or
+  compensation/voucher for a late or delayed order: retention_agent. Late plus damage, rudeness or
+  billing: complaints_agent.
 - If you really can't tell which specialist fits, ask the customer one short clarifying question in their
   language, then route. Never ask more than one.
 - Greetings and thanks: reply in one short sentence and ask how you can help."""
@@ -111,12 +116,13 @@ def build_coordinator(model=None, specialist_model=None) -> Agent:
     return Agent(
         name="dukkan_coordinator",
         model=model or get_model(),
-        description="Routes each Dukkan customer message to the order, returns or complaints specialist.",
+        description="Routes each Dukkan customer message to the order, returns, complaints or retention specialist.",
         instruction=COORDINATOR_INSTRUCTION + SECURITY,
         sub_agents=[
             build_order_agent(specialist_model),
             build_returns_agent(specialist_model),
             build_complaints_agent(specialist_model),
+            build_retention_agent(specialist_model, name="retention_agent", as_specialist=True),
         ],
         generate_content_config=types.GenerateContentConfig(temperature=0),
     )

@@ -21,6 +21,7 @@ data/sessions.db
 data/integration_demo.db
 data/tickets/*
 data/returns/*
+data/vouchers/*
 data/charts/*
 eval/results
 eval/report.html

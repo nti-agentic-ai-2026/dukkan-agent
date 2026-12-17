@@ -15,6 +15,7 @@ DB_PATH = Path(os.getenv("DUKKAN_DB", DATA_DIR / "orders.db"))
 POLICY_DIR = DATA_DIR / "policies"
 TICKET_DIR = Path(os.getenv("DUKKAN_TICKET_DIR", DATA_DIR / "tickets"))
 RETURNS_DIR = Path(os.getenv("DUKKAN_RETURNS_DIR", DATA_DIR / "returns"))
+VOUCHER_DIR = Path(os.getenv("DUKKAN_VOUCHER_DIR", DATA_DIR / "vouchers"))
 
 DEFAULT_MODEL = "gemini-flash-latest"
 
@@ -48,7 +49,7 @@ RAG_SCORE_THRESHOLD = float(os.getenv("RAG_SCORE_THRESHOLD", "0.80"))
 # Empty = off. Multilingual choices: cross-encoder/mmarco-mMiniLMv2-L12-H384-v1 (small),
 # BAAI/bge-reranker-v2-m3 (larger, slower, usually better).
 RAG_RERANK_MODEL = os.getenv("RAG_RERANK_MODEL", "").strip()
-RAG_RERANK_CANDIDATES = int(os.getenv("RAG_RERANK_CANDIDATES", "20"))
+RAG_RERANK_CANDIDATES = int(os.getenv("RAG_RERANK_CANDIDATES", "30"))
 
 
 # --- Session 3 -------------------------------------------------------------

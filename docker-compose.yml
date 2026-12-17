@@ -27,10 +27,33 @@ services:
       - "8080:8080"
     volumes:
       - api_state:/app/state
+      - vouchers_data:/app/data/vouchers
     depends_on:
       - qdrant
+    restart: unless-stopped
+
+  adk-web:
+    build: .
+    image: dukkan-api
+    command: ["adk", "web", "--host", "0.0.0.0", "--port", "8000", "--logo-text", "Dukkan", "agents"]
+    env_file: .env
+    environment:
+      QDRANT_URL: http://qdrant:6333
+      USE_QDRANT_MEMORY: "false"
+      MCP_TRANSPORT: stdio
+      PORT: "8000"
+    ports:
+      - "8000:8000"
+    volumes:
+      - vouchers_data:/app/data/vouchers
+    depends_on:
+      - qdrant
+      - api
+    healthcheck:
+      disable: true
     restart: unless-stopped
 
 volumes:
   qdrant_data:
   api_state:
+  vouchers_data:

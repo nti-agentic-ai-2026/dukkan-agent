@@ -27,7 +27,7 @@ RUN grep -v '^-e ' requirements.txt > /tmp/requirements.txt \
 COPY . .
 RUN pip install --no-deps -e . \
     && useradd --create-home --uid 1000 app \
-    && mkdir -p data/tickets data/returns data/charts state .cache/huggingface \
+    && mkdir -p data/tickets data/returns data/vouchers data/charts state .cache/huggingface \
     && chown -R app:app /app
 
 USER app

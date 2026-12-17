@@ -9,7 +9,7 @@ import sqlite3
 import uuid
 from datetime import datetime, timezone
 
-from dukkan.config import DB_PATH, POLICY_DIR, TICKET_DIR
+from dukkan.config import DB_PATH, POLICY_DIR, RETURNS_DIR, TICKET_DIR
 
 ORDER_ID_RE = re.compile(r"^DK-\d{5}$")
 POLICY_TOPICS = ("returns", "shipping", "warranty")
@@ -93,6 +93,32 @@ def save_ticket(summary: str, priority: str, order_id: str | None = None) -> dic
         json.dumps(ticket, ensure_ascii=False, indent=2), encoding="utf-8"
     )
     return ticket
+
+
+def save_return_request(order_id: str, reason: str, items: str = "") -> dict:
+    """Write a return request as a JSON file in data/returns/ and return it.
+
+    Only delivered orders can be returned. A person on the Dukkan team reviews
+    every request; this only records it.
+    """
+    order = find_order(order_id)
+    if order is None:
+        return {"error": f"order {normalise_order_id(order_id)} not found"}
+    if order["status"] != "delivered":
+        return {"error": f"order {order['order_id']} is {order['status']}; only delivered orders can be returned"}
+    RETURNS_DIR.mkdir(parents=True, exist_ok=True)
+    request = {
+        "return_id": "R-" + uuid.uuid4().hex[:8].upper(),
+        "order_id": order["order_id"],
+        "items": items.strip() or ", ".join(order["items"]),
+        "reason": reason.strip(),
+        "status": "pending_review",
+        "created_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
+    (RETURNS_DIR / f"{request['return_id']}.json").write_text(
+        json.dumps(request, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
+    return request
 
 
 def load_delivery_zones() -> list[dict]:

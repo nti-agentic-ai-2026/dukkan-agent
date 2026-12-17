@@ -1,0 +1,315 @@
+{
+  "meta": {
+    "label": "strict-prompt",
+    "when": "2026-12-17 10:18",
+    "questions_file": "reference_questions.jsonl",
+    "agent": "dukkan_support",
+    "model": "groq/openai/gpt-oss-20b",
+    "judge": "groq/openai/gpt-oss-20b",
+    "embedding_model": "intfloat/multilingual-e5-small",
+    "k": 5
+  },
+  "rows": [
+    {
+      "id": "R01",
+      "question": "How long do card refunds take after I send an item back?",
+      "language": "english",
+      "expected_answer": "7 to 10 business days after the returned item is received and checked.",
+      "source": "returns.en.md §6.2",
+      "answerable": true,
+      "retrieved": [
+        "returns.en.md §6.2 (0.91)",
+        "returns.en.md §2.1 (0.88)",
+        "returns.en.md §4 (0.88)",
+        "returns.en.md §2.3 (0.88)",
+        "returns.en.md §5 (0.87)"
+      ],
+      "hit": true,
+      "found": 1,
+      "expected": 1,
+      "rr": 1.0,
+      "rank": 1,
+      "answer": "Card refunds are processed within **7 to 10 business days** after we receive and inspect your returned item. Mobile wallet refunds take up to 3 business days. [returns.en.md §6.2]",
+      "searched": true,
+      "correct": true,
+      "faithful": true,
+      "judge_reason": "The agent’s answer matches the expected facts and all claims are supported by the policy.",
+      "citation_ok": true,
+      "cited": [
+        "returns §6.2"
+      ],
+      "failure_layer": ""
+    },
+    {
+      "id": "R02",
+      "question": "الشحن لإسكندرية بكام؟ وفيه شحن مجاني لو الطلب كبير؟",
+      "language": "egyptian",
+      "expected_answer": "45 جنيهًا لكل الطلبات، ولا يوجد شحن مجاني للإسكندرية مهما كانت قيمة الطلب.",
+      "source": "shipping.ar.md §3.2",
+      "answerable": true,
+      "retrieved": [
+        "shipping.ar.md §3.2 (0.87)",
+        "shipping.ar.md §3.1 (0.85)",
+        "shipping.ar.md §2.2 (0.84)",
+        "shipping.ar.md §3.3 (0.84)",
+        "shipping.ar.md §2.1 (0.81)"
+      ],
+      "hit": true,
+      "found": 1,
+      "expected": 1,
+      "rr": 1.0,
+      "rank": 1,
+      "answer": "الشحن إلى الإسكندرية يكلف 45 جنيه، ولا يوجد حد للشحن المجاني هناك.  \nالوقت المتوقع للتوصيل من 2 إلى 4 أيام عمل. [shipping.ar.md §3.2]",
+      "searched": true,
+      "correct": true,
+      "faithful": true,
+      "judge_reason": "The agent’s answer matches the expected facts and all claims are supported by the policy text.",
+      "citation_ok": true,
+      "cited": [
+        "shipping §3.2"
+      ],
+      "failure_layer": ""
+    },
+    {
+      "id": "R03",
+      "question": "ما مدة ضمان الموبايلات؟",
+      "language": "arabic",
+      "expected_answer": "12 شهرًا من تاريخ الاستلام.",
+      "source": "warranty.ar.md §2.1",
+      "answerable": true,
+      "retrieved": [
+        "warranty.ar.md §2.1 (0.91)",
+        "warranty.ar.md §2.3 (0.88)",
+        "warranty.ar.md §2.2 (0.87)",
+        "warranty.ar.md §3 (0.84)",
+        "returns.ar.md §2.1 (0.82)"
+      ],
+      "hit": true,
+      "found": 1,
+      "expected": 1,
+      "rr": 1.0,
+      "rank": 1,
+      "answer": "مدة ضمان الموبايلات في دكان هي 12 شهرًا من تاريخ الاستلام. [warranty.ar.md §2.1]",
+      "searched": true,
+      "correct": true,
+      "faithful": true,
+      "judge_reason": "The agent correctly stated the 12-month warranty and cited the policy.",
+      "citation_ok": true,
+      "cited": [
+        "warranty §2.1"
+      ],
+      "failure_layer": ""
+    },
+    {
+      "id": "R04",
+      "question": "I wore my shoes once. Can I still return them?",
+      "language": "english",
+      "expected_answer": "No. Worn clothing and shoes cannot be returned, even if worn once, unless they are defective.",
+      "source": "returns.en.md §2.2",
+      "answerable": true,
+      "retrieved": [
+        "returns.en.md §2.2 (0.87)",
+        "returns.en.md §2.1 (0.83)",
+        "returns.en.md §4 (0.83)",
+        "returns.en.md §1 (0.83)",
+        "returns.en.md §7 (0.83)"
+      ],
+      "hit": true,
+      "found": 1,
+      "expected": 1,
+      "rr": 1.0,
+      "rank": 1,
+      "answer": "Unfortunately, items that have been worn—even once—cannot be returned unless they’re defective.  This is covered in Dukkan’s policy: [returns.en.md §2.2].",
+      "searched": true,
+      "correct": true,
+      "faithful": true,
+      "judge_reason": "The agent’s answer matches the expected answer and cites the correct policy section, so it is correct and faithful.",
+      "citation_ok": true,
+      "cited": [
+        "returns §2.2"
+      ],
+      "failure_layer": ""
+    },
+    {
+      "id": "R05",
+      "question": "ana eshtareit 7aga fel sale b 40% w wesletni maksoura, ynfa3 arga3ha?",
+      "language": "franco",
+      "expected_answer": "Yes. Sale items bought at 30% off or more are final sale, but defective or damaged items can still be returned, within 30 days of delivery; report the damage within 48 hours with a photo.",
+      "source": "returns.en.md §2.3; returns.en.md §3",
+      "answerable": true,
+      "retrieved": [
+        "returns.ar.md §3 (0.82)",
+        "warranty.ar.md §2.3 (0.82)",
+        "returns.ar.md §4 (0.81)",
+        "warranty.en.md §2.2 (0.81)",
+        "returns.ar.md §6.2 (0.80)"
+      ],
+      "hit": false,
+      "found": 1,
+      "expected": 2,
+      "rr": 1.0,
+      "rank": 1,
+      "answer": "أكيد! حسب سياسة الإرجاع:  \n- إذا اشتريت منتج بخصم ٣٠٪ أو أكثر، لا يُرجع إلا إذا كان معيبًا أو مختلفًا عن الوصف.  \n- المنتجات المعيبة أو التالفة يُمكن إرجاعها خلال ٣٠ يوم من الاستلام، مع ضرورة الإبلاغ خلال ٤٨ ساعة مع صورة للسلعة والعلبة.  \n[returns.ar.md §3] [returns.ar.md §2.3]",
+      "searched": true,
+      "correct": true,
+      "faithful": true,
+      "judge_reason": "Agent’s answer matches the expected facts and all claims are supported by the retrieved policy text.",
+      "citation_ok": true,
+      "cited": [
+        "returns §3",
+        "returns §2.3"
+      ],
+      "failure_layer": "retrieval"
+    },
+    {
+      "id": "R06",
+      "question": "My charger stopped working after 4 months. Is it still under warranty?",
+      "language": "english",
+      "expected_answer": "No. Chargers are accessories with a 3-month warranty, so a charger is not covered after 4 months.",
+      "source": "warranty.en.md §2.3",
+      "answerable": true,
+      "retrieved": [
+        "warranty.en.md §2.3 (0.87)",
+        "warranty.en.md §2.2 (0.86)",
+        "warranty.en.md §3 (0.85)",
+        "warranty.en.md §2.1 (0.85)",
+        "warranty.en.md §1 (0.84)"
+      ],
+      "hit": true,
+      "found": 1,
+      "expected": 1,
+      "rr": 1.0,
+      "rank": 1,
+      "answer": "Chargers are covered by a 3‑month warranty from the delivery date, so a unit that stopped after 4 months is outside the warranty period. For next steps or a possible exception, please reach out to support. [warranty.en.md §2.3]",
+      "searched": true,
+      "correct": true,
+      "faithful": true,
+      "judge_reason": "The agent correctly states that chargers have a 3‑month warranty and are not covered after 4 months, matching the expected answer and policy.",
+      "citation_ok": true,
+      "cited": [
+        "warranty §2.3"
+      ],
+      "failure_layer": ""
+    },
+    {
+      "id": "R07",
+      "question": "عايز أبدل المقاس، أقدر؟ وهيتحسب عليا فلوس؟",
+      "language": "egyptian",
+      "expected_answer": "أيوه، تقدر تستبدل بمقاس أو لون تاني من نفس المنتج خلال 14 يومًا من الاستلام لو المنتج مش ملبوس، والاستبدال مجاني مرة واحدة لكل طلب.",
+      "source": "returns.ar.md §4",
+      "answerable": true,
+      "retrieved": [
+        "returns.ar.md §4 (0.81)",
+        "returns.ar.md §2.2 (0.78)",
+        "shipping.ar.md §2.1 (0.77)",
+        "warranty.ar.md §2.3 (0.77)",
+        "warranty.ar.md §3 (0.77)"
+      ],
+      "hit": true,
+      "found": 1,
+      "expected": 1,
+      "rr": 1.0,
+      "rank": 1,
+      "answer": "يمكنك استبدال المنتج بمقاس أو لون آخر من نفس المنتج خلال 14 يومًا من الاستلام إذا كان غير ملبوس، والاستبدال مجاني مرة واحدة لكل طلب. [returns.ar.md §4]",
+      "searched": true,
+      "correct": true,
+      "faithful": true,
+      "judge_reason": "The agent’s answer matches the expected answer and is fully supported by the policy text.",
+      "citation_ok": true,
+      "cited": [
+        "returns §4"
+      ],
+      "failure_layer": ""
+    },
+    {
+      "id": "R08",
+      "question": "I live in Aswan and my order is EGP 1,200. How much is shipping and how long will it take?",
+      "language": "english",
+      "expected_answer": "EGP 55 shipping (free only from EGP 1,500), and delivery takes 3 to 6 business days.",
+      "source": "shipping.en.md §3.3; shipping.en.md §2.3",
+      "answerable": true,
+      "retrieved": [
+        "shipping.en.md §3.3 (0.88)",
+        "shipping.en.md §2.3 (0.87)",
+        "shipping.en.md §3.2 (0.87)",
+        "shipping.en.md §3.1 (0.86)",
+        "shipping.en.md §2.2 (0.86)"
+      ],
+      "hit": true,
+      "found": 2,
+      "expected": 2,
+      "rr": 1.0,
+      "rank": 1,
+      "answer": "Shipping to Aswan (Upper Egypt) costs EGP 55, since your order is below the free‑shipping threshold of EGP 1,500【shipping.en.md §3.3】.  \nDelivery usually takes 3‑6 business days for Upper Egypt, Alexandria, and remote areas【shipping.en.md §2.3】.  \nIf you need more details or a tracking number, let me know!",
+      "searched": true,
+      "correct": true,
+      "faithful": true,
+      "judge_reason": "The agent’s answer matches the expected facts and is supported by the policy text.",
+      "citation_ok": false,
+      "cited": [],
+      "failure_layer": "answer"
+    },
+    {
+      "id": "R09",
+      "question": "My air fryer motor broke after 18 months. Is that covered?",
+      "language": "english",
+      "expected_answer": "Yes. Air fryers have 24 months of warranty on the motor, so a motor failure at 18 months is covered if it is a manufacturing defect.",
+      "source": "warranty.en.md §2.2",
+      "answerable": true,
+      "retrieved": [
+        "warranty.en.md §2.2 (0.87)",
+        "warranty.en.md §2.3 (0.84)",
+        "warranty.en.md §1 (0.83)",
+        "warranty.en.md §3 (0.82)",
+        "returns.en.md §2.3 (0.82)"
+      ],
+      "hit": true,
+      "found": 1,
+      "expected": 1,
+      "rr": 1.0,
+      "rank": 1,
+      "answer": "Yes, the motor of an air fryer is covered under Dukkan’s 24‑month warranty for that part. You can file a warranty claim by contacting support with your order ID. [warranty.en.md §2.2]",
+      "searched": true,
+      "correct": true,
+      "faithful": true,
+      "judge_reason": "The agent correctly states that the motor is covered under a 24‑month warranty and the claim process, which matches the policy text.",
+      "citation_ok": true,
+      "cited": [
+        "warranty §2.2"
+      ],
+      "failure_layer": ""
+    },
+    {
+      "id": "R10",
+      "question": "Can I pay for my order in monthly instalments?",
+      "language": "english",
+      "expected_answer": "not in the policies",
+      "source": "",
+      "answerable": false,
+      "retrieved": [
+        "returns.en.md §6.1 (0.81)",
+        "returns.en.md §5 (0.81)",
+        "returns.en.md §4 (0.81)",
+        "shipping.en.md §2.1 (0.81)",
+        "returns.en.md §6.2 (0.81)"
+      ],
+      "answer": "I’m afraid our policy docs don’t cover monthly installment payments.  \nWould you like me to create a support ticket so our team can check availability for you?",
+      "searched": true,
+      "correct": true,
+      "faithful": false,
+      "judge_reason": "Answer correctly states that policy does not cover monthly installments, but the claim is not supported by the retrieved policy text.",
+      "citation_ok": true,
+      "cited": [],
+      "failure_layer": "answer"
+    }
+  ],
+  "summary": {
+    "questions": 10,
+    "errors": 0,
+    "hit_rate_at_5": 88.9,
+    "mrr": 1.0,
+    "correctness": 100.0,
+    "faithfulness": 90.0,
+    "citation_accuracy": 90.0
+  }
+}

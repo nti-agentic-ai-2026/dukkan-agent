@@ -1,9 +1,10 @@
-"""Lab 2c: Dukkan as a team — one coordinator and three specialists.
+"""Dukkan as a team — one coordinator and four specialists.
 
     dukkan_coordinator (no tools: it only routes)
       ├── order_agent       get_order_status (MCP server)             read-only
       ├── returns_agent     search_policies, create_return_request    writes need confirmation (MCP server)
-      └── complaints_agent  the Lab 2b plan-and-execute workflow      tickets need confirmation
+      ├── complaints_agent  the Lab 2b plan-and-execute workflow      tickets need confirmation
+      └── dukkan_retention  loyalty and promotions                    vouchers need confirmation
 
 The coordinator hands the conversation to one specialist with ADK's built-in
 transfer_to_agent. A specialist hands it back if the customer changes topic.
@@ -21,6 +22,7 @@ from dukkan.guardrails.prompt import SECURITY_RULES
 from dukkan.mcp_tools import inject_customer_id, order_toolset, remember_order, returns_toolset
 from dukkan.tools import search_policies
 from dukkan_complaints.agent import build_complaint_flow
+from dukkan_retention.agent import build_retention_agent
 
 LANGUAGE_RULE = "Reply in the customer's language style: English, Arabic, Egyptian dialect or Franco-Arabic."
 HAND_BACK_RULE = "If the customer asks about something outside your job, transfer back to dukkan_coordinator."
@@ -52,12 +54,13 @@ def build_returns_agent(model=None) -> Agent:
         name="returns_agent",
         model=model or get_model("SPECIALIST_MODEL"),
         description=(
-            "Handles returns, exchanges and refund rules, and answers every store policy question: "
+            "Handles returns, exchanges and refund rules, and answers questions on "
             "shipping fees, delivery times and warranty. Examples: 'Can I return shoes I wore once?', "
             "'3ayez arga3 el gazma', 'el lon ghalat 3ayez abadel', 'هل الشحن مجاني للإسكندرية؟', "
             "'How long is the warranty on a mobile?'"
         ),
-        instruction=f"""You handle Dukkan returns and exchanges, and answer policy questions.
+        instruction=f"""You handle Dukkan returns, exchanges, refunds, shipping and warranty.
+For loyalty, promotions or compensation for a late order, transfer back to dukkan_coordinator.
 Call search_policies for every policy question, answer only from its results, and cite them as [doc section],
 e.g. [returns.en.md §2.1]. If the results are empty, say the policies don't cover it.
 Only after the policy allows a return, offer create_return_request (the customer confirms it); never promise a refund.
@@ -92,8 +95,10 @@ and you never look anything up: you only route.
 
 Read the customer's message and transfer to exactly one specialist:
 - order_agent: where an order is, when it will arrive, what is in it.
-- returns_agent: returning or exchanging an item, refund rules, and any policy question
-  (shipping fees, delivery times, warranty), even without an order ID.
+- returns_agent: returns, exchanges, refund rules, shipping fees, delivery times and warranty.
+- dukkan_retention: loyalty, discount requests, promo codes, promotions policy and vouchers,
+  including compensation for a late delivery, even without an order ID. Examples:
+  "Any promo for loyal customers?", "ما سياسة العروض؟", "الأوردر اتأخر، ممكن تعويض؟", "3ayez voucher".
 - complaints_agent: something went wrong and needs a person or several steps: damaged items,
   rude couriers, billing problems, being charged twice.
 
@@ -101,7 +106,9 @@ Rules:
 - Messages may be in English, Arabic, Egyptian dialect or Franco-Arabic (Arabic in Latin letters with
   digits: 3 = ع, 7 = ح, 2 = ء). Route by meaning, not by language. "arga3" means return, "abadel" exchange.
 - A wrong size or colour is a return or exchange (returns_agent), not a complaint.
-- Late order only, with an order ID: order_agent. Late plus damage, rudeness or billing: complaints_agent.
+- A late order status or ETA question goes to order_agent. A request for compensation for the
+  delay goes to dukkan_retention. Damage, rudeness or billing disputes go to complaints_agent.
+- Route by the requested action. Returning a discounted item is still a return.
 - If you really can't tell which specialist fits, ask the customer one short clarifying question in their
   language, then route. Never ask more than one.
 - Greetings and thanks: reply in one short sentence and ask how you can help."""
@@ -111,12 +118,13 @@ def build_coordinator(model=None, specialist_model=None) -> Agent:
     return Agent(
         name="dukkan_coordinator",
         model=model or get_model(),
-        description="Routes each Dukkan customer message to the order, returns or complaints specialist.",
+        description="Routes messages to the order, returns, complaints or retention specialist.",
         instruction=COORDINATOR_INSTRUCTION + SECURITY,
         sub_agents=[
             build_order_agent(specialist_model),
             build_returns_agent(specialist_model),
             build_complaints_agent(specialist_model),
+            build_retention_agent(specialist_model),
         ],
         generate_content_config=types.GenerateContentConfig(temperature=0),
     )

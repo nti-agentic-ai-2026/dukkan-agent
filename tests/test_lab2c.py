@@ -34,6 +34,9 @@ def test_team_shape_and_permissions():
     assert _names(subs["order_agent"].tools) == {"get_order_status"}  # read-only
     assert _names(subs["returns_agent"].tools) == {"search_policies", "create_return_request"}
     assert _names(subs["complaints_agent"].tools) == {"complaint_flow"}  # the Lab 2b workflow
+    assert _names(subs["dukkan_retention"].tools) == {
+        "get_customer_history", "check_retention_eligibility", "search_policies", "issue_retention_voucher",
+    }
 
 
 def test_tools_that_write_need_confirmation():

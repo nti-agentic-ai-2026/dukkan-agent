@@ -20,5 +20,17 @@ ROUTING_MESSAGES = [
     {"id": "T8", "message": "el order DK-10490 wesel bas el lon ghalat, 3ayez a3raf eh el 7al", "language": "franco", "expected": "returns"},
 ]
 
-# Name of each specialist agent in the ADK team (agents/dukkan_coordinator).
-SPECIALIST_AGENTS = {"orders": "order_agent", "returns": "returns_agent", "complaints": "complaints_agent"}
+# ADK-only cases, separate from the original three-way comparison above.
+RETENTION_MESSAGES = [
+    {"id": "R1", "message": "Is there a discount for loyal customers?", "language": "english", "expected": "retention"},
+    {"id": "R2", "message": "هل أستحق قسيمة خصم بسبب تأخر التوصيل؟", "language": "arabic", "expected": "retention"},
+    {"id": "R3", "message": "الأوردر DK-10517 اتأخر، ينفع آخد تعويض؟", "language": "egyptian", "expected": "retention"},
+    {"id": "R4", "message": "fe promo code lel order el et2a5ar?", "language": "franco", "expected": "retention"},
+]
+
+SPECIALIST_AGENTS = {
+    "orders": "order_agent",
+    "returns": "returns_agent",
+    "complaints": "complaints_agent",
+    "retention": "dukkan_retention",
+}

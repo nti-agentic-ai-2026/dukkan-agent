@@ -3,6 +3,7 @@
     python run_routing.py             # routing only: one model call per message
     python run_routing.py --full      # also let the specialist answer (more calls)
     python run_routing.py --limit 4   # first 4 messages only (rate limits)
+    python run_routing.py --retention # only the four multilingual retention cases
 
 Each message runs in a fresh session. A message counts as routed correctly when
 the coordinator's first transfer goes to the expected specialist. Target: 7 of 8.
@@ -23,7 +24,7 @@ from google.adk.sessions import InMemorySessionService  # noqa: E402
 from google.genai import types  # noqa: E402
 
 from dukkan.config import model_name  # noqa: E402
-from dukkan.routing_set import ROUTING_MESSAGES, SPECIALIST_AGENTS  # noqa: E402
+from dukkan.routing_set import RETENTION_MESSAGES, ROUTING_MESSAGES, SPECIALIST_AGENTS  # noqa: E402
 
 AGENT_TO_SPECIALIST = {v: k for k, v in SPECIALIST_AGENTS.items()}
 
@@ -58,7 +59,8 @@ async def route_one(agent, message: str, full: bool = False) -> dict:
 async def main_async(args):
     from dukkan_coordinator.agent import root_agent
 
-    messages = ROUTING_MESSAGES[: args.limit] if args.limit else ROUTING_MESSAGES
+    cases = RETENTION_MESSAGES if args.retention else ROUTING_MESSAGES
+    messages = cases[: args.limit] if args.limit else cases
     print(f"Coordinator model: {model_name()}   specialists: {model_name('SPECIALIST_MODEL')}\n")
     print(f"{'id':<4} {'expected':<11} {'picked':<22} ok   message")
     correct = 0
@@ -81,6 +83,7 @@ async def main_async(args):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--full", action="store_true", help="let the specialist answer too")
+    ap.add_argument("--retention", action="store_true", help="run the ADK retention cases")
     ap.add_argument("--limit", type=int, default=0, help="only the first N messages")
     ap.add_argument("--delay", type=float, default=0, help="seconds to wait between messages (rate limits)")
     asyncio.run(main_async(ap.parse_args()))

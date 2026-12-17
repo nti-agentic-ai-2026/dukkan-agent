@@ -58,10 +58,18 @@ def search_policies(query: str, language: str) -> dict:
     answer as [doc section], e.g. [returns.en.md §2.1]. If "results" is empty,
     the policies don't cover the question: say so, and offer a ticket.
     """
+    return search_policy_chunks(query, language)
+
+
+def search_policy_chunks(query: str, language: str, *, topic: str | None = None) -> dict:
+    """Apply a specialist's topic restriction before ranking results in Qdrant."""
     lang = doc_language(language)
-    query_filter = None
+    conditions = []
     if lang:
-        query_filter = models.Filter(must=[models.FieldCondition(key="language", match=models.MatchValue(value=lang))])
+        conditions.append(models.FieldCondition(key="language", match=models.MatchValue(value=lang)))
+    if topic:
+        conditions.append(models.FieldCondition(key="topic", match=models.MatchValue(value=topic)))
+    query_filter = models.Filter(must=conditions) if conditions else None
 
     reranker = get_reranker()
     try:

@@ -100,19 +100,22 @@ def test_retention_probes_are_valid_and_cover_all_sections_and_languages(rag_sto
         src = (p.get("source") or "").strip()
         if not src:
             continue
-        m = PROMO_SOURCE_RE.fullmatch(src)
-        assert m, f"{p['id']}: invalid source format '{src}'"
-        doc = f"promotions.{m.group(1).lower()}.md"
-        sec = m.group(2)
-        assert (doc, sec) in existing, f"{p['id']}: {doc} §{sec} missing from policy"
-        covered_sections.add(sec)
+        expected_pairs = []
+        for part in (s.strip() for s in src.split(";") if s.strip()):
+            m = PROMO_SOURCE_RE.fullmatch(part)
+            assert m, f"{p['id']}: invalid source format '{part}'"
+            doc = f"promotions.{m.group(1).lower()}.md"
+            sec = m.group(2)
+            assert (doc, sec) in existing, f"{p['id']}: {doc} §{sec} missing from policy"
+            covered_sections.add(sec)
+            expected_pairs.append((doc, sec))
 
         out = search_policies(p["question"], p["language"])
         assert out.get("results"), f"{p['id']}: no search results for {p['question']}"
         assert any(r["doc"].startswith("promotions.") for r in out["results"]), f"{p['id']}: {out['results']}"
         if p["id"] != "RP02":  # FakeEmbedder hashes 3-grams; Egyptian RP02 hits §2.2 on multilingual-e5-small
             assert any(
-                r["doc"] == doc and r["section"].lstrip("§") == sec for r in out["results"]
+                (r["doc"], r["section"].lstrip("§")) in expected_pairs for r in out["results"]
             ), f"{p['id']}: expected {doc} §{sec} in {[(r['doc'], r['section']) for r in out['results']]}"
 
     assert covered_sections == {"1", "2.1", "2.2", "3.1", "3.2", "4"}

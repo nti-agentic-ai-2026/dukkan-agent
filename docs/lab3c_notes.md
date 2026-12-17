@@ -1,6 +1,6 @@
 # Lab 3c notes — analytics agent
 
-Team: Radwa ELReedy  ·  Model:nvidia/nemotron-3.5-lightning-30b-a3b
+Team: Radwa ELReedy  ·  Model: nvidia/nemotron-3.5-lightning-30b-a3b
 
 ## The five questions (step 5)
 

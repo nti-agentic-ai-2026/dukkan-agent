@@ -24,13 +24,37 @@ class QueryRejected(ValueError):
 def check_query(query: str, limit: int | None = None) -> str:
     """Return the SQL that will run (with a LIMIT), or raise QueryRejected with a reason."""
     limit = limit or config.SQL_ROW_LIMIT
-    # TODO (Lab 3c, step 2):
-    # 1. statements = sqlglot.parse(query, read="sqlite"); a ParseError -> QueryRejected
-    # 2. exactly one statement, else QueryRejected
-    # 3. it must be exp.Select (or exp.Union of selects); anything else -> QueryRejected
-    #    also reject if any node inside is exp.Insert/Update/Delete/Drop/Create/Alter/Command/Pragma
-    # 4. tables = {t.name.lower() for t in stmt.find_all(exp.Table)} minus the names of CTEs
-    #    (stmt.find_all(exp.CTE)); any table outside ALLOWED_TABLES -> QueryRejected
-    # 5. if there's no LIMIT, add one: stmt = stmt.limit(limit)
-    # 6. return stmt.sql(dialect="sqlite")
-    raise NotImplementedError("Lab 3c step 2")
+
+    # 1. parse (a parse error -> QueryRejected)
+    try:
+        statements = sqlglot.parse(query, read="sqlite")
+    except sqlglot.errors.SqlglotError as e:
+        raise QueryRejected(f"could not parse the query: {e}")
+
+    # 2. exactly one statement
+    if len(statements) != 1 or statements[0] is None:
+        raise QueryRejected("exactly one statement is allowed")
+    stmt = statements[0]
+
+    # 3. SELECT (or UNION) only, and nothing that writes inside it
+    if not isinstance(stmt, (exp.Select, exp.Union)):
+        raise QueryRejected("only SELECT queries are allowed")
+    bad = (exp.Insert, exp.Update, exp.Delete, exp.Drop, exp.Create,
+           exp.Alter, exp.Command, exp.Pragma)
+    if stmt.find(*bad):
+        raise QueryRejected("the query contains a statement that writes or changes settings")
+
+    # 4. tables: only the allow-list, minus the names of the query's own CTEs
+    ctes = {c.alias.lower() for c in stmt.find_all(exp.CTE)}
+    if ctes & (ALLOWED_TABLES | {"customers"}):
+        raise QueryRejected("a WITH name may not be the same as a real table name")
+    tables = {t.name.lower() for t in stmt.find_all(exp.Table)} - ctes
+    if tables - ALLOWED_TABLES:
+        raise QueryRejected(f"not allowed: {', '.join(sorted(tables - ALLOWED_TABLES))}")
+
+    # 5. add a LIMIT if there is none
+    if not stmt.args.get("limit"):
+        stmt = stmt.limit(limit)
+
+    # 6. return the SQL that will run
+    return stmt.sql(dialect="sqlite")

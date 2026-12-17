@@ -25,14 +25,28 @@ def run_sql(query: str) -> dict:
     A LIMIT is added if the query has none. Returns {"sql", "columns", "rows", "row_count"},
     or {"error", "sql"} if the query was rejected or failed: then fix the SQL and try again.
     """
-    # TODO (Lab 3c, step 2), before running anything:
-    # 1. sql = check_query(query); on QueryRejected return {"error": f"query rejected: {e}", "sql": query}
-    # 2. con = _read_only_connection()
-    # 3. a 5-second timeout: deadline = time.monotonic() + config.SQL_TIMEOUT_SECONDS
-    #    con.set_progress_handler(lambda: int(time.monotonic() > deadline), 10_000)
-    # 4. run it; return {"sql", "columns" (from cursor.description), "rows" (lists), "row_count"}
-    #    sqlite3.OperationalError -> {"error": str(e), "sql": sql}. Close the connection.
-    raise NotImplementedError("Lab 3c step 2")
+   # 1. validate first
+    try:
+        sql = check_query(query)
+    except QueryRejected as e:
+        return {"error": f"query rejected: {e}", "sql": query}
+
+    # 2. read-only connection with a 5-second timeout
+    con = _read_only_connection()
+    deadline = time.monotonic() + config.SQL_TIMEOUT_SECONDS
+    con.set_progress_handler(lambda: int(time.monotonic() > deadline), 10_000)
+
+    # 3. run it and return the rows
+    try:
+        cur = con.execute(sql)
+        rows = [list(r) for r in cur.fetchall()]
+        return {"sql": sql, "columns": [d[0] for d in cur.description],
+                "rows": rows, "row_count": len(rows)}
+    except sqlite3.Error as e:
+        return {"error": str(e), "sql": sql}
+    finally:
+        con.close()
+
 
 
 CHART_CODE = {
@@ -51,11 +65,23 @@ async def make_chart(data: list, kind: str, title: str, tool_context: ToolContex
     title: a short chart title.
     Returns {"chart": path} or {"error": ...}.
     """
-    # TODO (Lab 3c, step 3):
-    # 1. check kind is in CHART_CODE and every row is [label, number] (errors as data)
-    # 2. code = CHART_CODE[kind] + f"\nax.set_title({title!r})"
-    # 3. result = run_chart_code(code, rows, config.CHART_DIR / f"chart-{uuid.uuid4().hex[:8]}.png")
-    # 4. return {"chart": result["path"]} or {"error": result["error"]}
-    # Optional: save the PNG as an artifact so ADK web shows it:
-    #    await tool_context.save_artifact(name, types.Part.from_bytes(data=png, mime_type="image/png"))
-    raise NotImplementedError("Lab 3c step 3")
+    # 1. check the inputs (errors as data)
+    if kind not in CHART_CODE:
+        return {"error": f"kind must be one of {sorted(CHART_CODE)}"}
+    if not data or not all(len(r) >= 2 and isinstance(r[1], (int, float)) for r in data):
+        return {"error": "data must be a non-empty list of [label, number] rows"}
+
+    # 2-3. run the template in the sandbox
+    code = CHART_CODE[kind] + f"\nax.set_title({title!r})"
+    path = config.CHART_DIR / f"chart-{uuid.uuid4().hex[:8]}.png"
+    result = run_chart_code(code, [list(r[:2]) for r in data], path)
+    if "path" not in result:
+        return {"error": result.get("error", "chart failed")}
+
+    # optional: save the PNG as an artifact so ADK web shows it
+    if tool_context:
+        png = path.read_bytes()
+        await tool_context.save_artifact(path.name, types.Part.from_bytes(data=png, mime_type="image/png"))
+
+    # 4. return the image path
+    return {"chart": str(result["path"])}

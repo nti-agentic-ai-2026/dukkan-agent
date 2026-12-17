@@ -1,2 +1,12 @@
 {"id": "RP01", "question": "What discount and cap does a VIP customer get for a late order?", "language": "english", "source": "promotions.en.md §3.2"}
 {"id": "RP02", "question": "لو طلبي اتلغى، ينفع أخد قسيمة خصم؟", "language": "egyptian", "source": "promotions.ar.md §2.2"}
+{"id": "RP03", "question": "Can a retention agent give me a cash refund or pay my shipping fee back in cash?", "language": "english", "source": "promotions.en.md §1"}
+{"id": "RP04", "question": "هل يمكنني الحصول على استرداد نقدي أو كاش بدل قسيمة الاستبقاء؟", "language": "arabic", "source": "promotions.ar.md §1"}
+{"id": "RP05", "question": "Which orders are eligible for a retention voucher when delayed or late?", "language": "english", "source": "promotions.en.md §2.1"}
+{"id": "RP06", "question": "ana el order bta3i delayed w et2a5ar, momken a5od retention voucher?", "language": "franco", "source": "promotions.en.md §2.1"}
+{"id": "RP07", "question": "طلبي وصل في موعده المحدد بدون تأخير، هل أستحق قسيمة خصم؟", "language": "arabic", "source": "promotions.ar.md §2.2"}
+{"id": "RP08", "question": "What is the Standard customer tier discount percentage and EGP cap?", "language": "english", "source": "promotions.en.md §3.1"}
+{"id": "RP09", "question": "إزاي أوصل لفئة كبار العملاء VIP وكم نسبة الخصم والحد الأقصى؟", "language": "egyptian", "source": "promotions.ar.md §3.2"}
+{"id": "RP10", "question": "How long until a voucher expires, can I stack two vouchers, and do I need to confirm?", "language": "english", "source": "promotions.en.md §4"}
+{"id": "RP11", "question": "el voucher expires ba3d kam yom w ynfa3 stack 2 vouchers 3ala nafs el order?", "language": "franco", "source": "promotions.en.md §4"}
+{"id": "RP12", "question": "Do you offer airport lounge access or flight miles?", "language": "english", "source": ""}

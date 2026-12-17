@@ -16,8 +16,9 @@ from dukkan.rag.store import get_client
 LANGUAGE_TO_DOC = {
     "en": "en", "english": "en",
     "ar": "ar", "arabic": "ar", "egyptian": "ar",
+    "egyptian dialect": "ar", "egyptian arabic": "ar",
     # Franco-Arabic and mixed messages: search both languages.
-    "franco": None, "mixed": None,
+    "franco": None, "franco-arabic": None, "mixed": None,
 }
 
 
@@ -45,18 +46,20 @@ def doc_language(language: str) -> str | None:
 
 
 def search_policies(query: str, language: str) -> dict:
-    """Search Dukkan's returns, shipping and warranty policies.
+    """Search Dukkan's returns, shipping, warranty, and promotions/retention policies.
 
     Use this for every question about returns, refunds, exchanges, shipping
-    fees, delivery times or warranty. Answer only from the results.
+    fees, delivery times, warranty, loyalty tiers (Standard/VIP), promos, or
+    retention discount vouchers for late/delayed orders. Answer only from the results.
 
     query: the customer's question, in their own words.
     language: the customer's language: english, arabic, egyptian, franco or mixed.
 
     Returns up to 5 results, each with the policy text, the file ("doc") and
-    the section, for example doc "returns.en.md" and section "§2.1". Cite every
-    answer as [doc section], e.g. [returns.en.md §2.1]. If "results" is empty,
-    the policies don't cover the question: say so, and offer a ticket.
+    the section, for example doc "returns.en.md" or "promotions.en.md" and
+    section "§2.1". Cite every answer as [doc section], e.g. [returns.en.md §2.1]
+    or [promotions.en.md §3.2]. If "results" is empty, the policies don't cover
+    the question: say so, and offer a ticket.
     """
     lang = doc_language(language)
     query_filter = None

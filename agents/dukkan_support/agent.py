@@ -9,6 +9,7 @@ The step limit comes from ADK_MAX_LLM_CALLS in .env (see .env.example).
 """
 from google.adk import Agent
 from google.adk.tools import FunctionTool
+from google.genai import types
 
 from dukkan.config import get_model
 from dukkan.db import find_order, find_policy, normalise_order_id, save_ticket
@@ -80,4 +81,12 @@ root_agent = Agent(
         get_return_policy,
         FunctionTool(create_ticket, require_confirmation=True),
     ],
+    generate_content_config=types.GenerateContentConfig(
+        http_options=types.HttpOptions(
+            retry_options=types.HttpRetryOptions(
+                attempts=8, initial_delay=3.0, max_delay=60.0,
+                http_status_codes=[429, 500, 503, 504],
+            )
+        ),
+    ),
 )

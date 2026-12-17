@@ -15,35 +15,20 @@ The agent must register the write tool with confirmation:  tools=[..., voucher_t
 from __future__ import annotations
 
 import json
-import os
-import sqlite3
 import uuid
 from datetime import date, timedelta
-from pathlib import Path
 
 from google.adk.tools import FunctionTool, ToolContext
 
 from dukkan import config
 from dukkan.db import normalise_order_id
+from dukkan.retention_tools import evaluate_eligibility
 
-VOUCHER_DIR = Path(os.getenv("DUKKAN_VOUCHER_DIR", getattr(config, "VOUCHER_DIR", config.DATA_DIR / "vouchers")))
 VALID_DAYS = 30
-VIP_MIN_ORDERS = 5
-VIP_MIN_SPEND_EGP = 15_000
-TIERS = {
-    "standard": {"percent": 10, "cap_egp": 150},
-    "vip": {"percent": 15, "cap_egp": 300},
-}
 NOT_CASH = "Store credit for a future Dukkan order. It is not cash and can't be refunded or exchanged for money."
 
 
 # ---------------------------------------------------------------- helpers
-
-def _read_only() -> sqlite3.Connection:
-    con = sqlite3.connect(f"file:{config.DB_PATH}?mode=ro", uri=True)
-    con.row_factory = sqlite3.Row
-    return con
-
 
 def _customer_id(tool_context) -> str | None:
     """The logged-in customer, from session state. None means nobody is logged in."""
@@ -53,62 +38,25 @@ def _customer_id(tool_context) -> str | None:
     return str(cid).strip() if cid else None
 
 
-def _not_found(order_id: str) -> dict:
-    return {"error": f"order {normalise_order_id(order_id)} not found"}
-
-
-def _voucher_path(order_id: str) -> Path:
-    return VOUCHER_DIR / f"{order_id}.json"
-
-
-def customer_tier(con: sqlite3.Connection, customer_id: str) -> dict:
-    """VIP: >= 5 non-cancelled orders or >= 15,000 EGP non-cancelled spend. Otherwise standard."""
-    row = con.execute(
-        "SELECT COUNT(*) AS n, COALESCE(SUM(total_egp), 0) AS spend FROM orders "
-        "WHERE customer_id = ? AND status != 'cancelled'",
-        (customer_id,),
-    ).fetchone()
-    vip = row["n"] >= VIP_MIN_ORDERS or row["spend"] >= VIP_MIN_SPEND_EGP
-    return {"tier": "vip" if vip else "standard", "order_count": row["n"], "total_spend_egp": row["spend"]}
-
-
 def evaluate_voucher(order_id: str, customer_id: str | None) -> dict:
     """Decide eligibility and the exact voucher value for one order. Read-only, no side effects.
 
     Returns {"eligible": True, order_id, tier, percent, cap_egp, amount_egp, valid_days}
     or {"eligible": False, order_id, reason}, or {"error": "order ... not found"}.
     """
-    oid = normalise_order_id(order_id)
     if not customer_id:
-        return _not_found(oid)
-    with _read_only() as con:
-        order = con.execute(
-            "SELECT o.order_id, o.customer_id, o.status, o.total_egp, "
-            "       COALESCE(MAX(d.late), 0) AS late "
-            "FROM orders o LEFT JOIN deliveries d ON d.order_id = o.order_id "
-            "WHERE o.order_id = ? GROUP BY o.order_id",
-            (oid,),
-        ).fetchone()
-        # Someone else's order gets the same answer as a missing one.
-        if order is None or order["customer_id"] != customer_id:
-            return _not_found(oid)
-        if order["status"] == "cancelled":
-            return {"eligible": False, "order_id": oid, "reason": "the order was cancelled"}
-        if not (order["late"] == 1 or order["status"] == "delayed"):
-            return {"eligible": False, "order_id": oid, "reason": "the order was not late or delayed"}
-        if _voucher_path(oid).exists():
-            return {"eligible": False, "order_id": oid, "reason": "this order already has a voucher (one per order)"}
-        tier = customer_tier(con, customer_id)["tier"]
-
-    rule = TIERS[tier]
-    amount = min(round(order["total_egp"] * rule["percent"] / 100), rule["cap_egp"])
+        return {"error": f"order {normalise_order_id(order_id)} not found"}
+    # Use the same customer-scoped query, tier, rounding and cap as the offer.
+    decision = evaluate_eligibility(order_id, customer_id)
+    if not decision.get("eligible"):
+        return decision
     return {
         "eligible": True,
-        "order_id": oid,
-        "tier": tier,
-        "percent": rule["percent"],
-        "cap_egp": rule["cap_egp"],
-        "amount_egp": amount,
+        "order_id": decision["order_id"],
+        "tier": decision["tier"],
+        "percent": decision["discount_percent"],
+        "cap_egp": decision["cap_egp"],
+        "amount_egp": decision["discount_egp"],
         "valid_days": VALID_DAYS,
     }
 
@@ -132,6 +80,10 @@ def issue_retention_voucher(order_id: str, tool_context: ToolContext = None) -> 
     if not check["eligible"]:
         return {"error": f"no voucher for {check['order_id']}: {check['reason']}"}
 
+    confirmation = getattr(tool_context, "tool_confirmation", None)
+    if getattr(confirmation, "confirmed", False) is not True:
+        return {"error": "Explicit customer confirmation is required."}
+
     issued = date.today()
     voucher = {
         "voucher_id": "VR-" + uuid.uuid4().hex[:8].upper(),
@@ -140,16 +92,19 @@ def issue_retention_voucher(order_id: str, tool_context: ToolContext = None) -> 
         "tier": check["tier"],
         "percent": check["percent"],
         "amount_egp": check["amount_egp"],
+        "cap_egp": check["cap_egp"],
+        "stackable": False,
         "currency": "EGP",
         "type": "store_credit",
         "issued_at": issued.isoformat(),
         "expires_at": (issued + timedelta(days=VALID_DAYS)).isoformat(),
         "status": "active",
     }
-    VOUCHER_DIR.mkdir(parents=True, exist_ok=True)
+    config.VOUCHER_DIR.mkdir(parents=True, exist_ok=True)
     try:
         # Mode "x" fails if the file exists: one voucher per order, even with two requests at once.
-        with open(_voucher_path(check["order_id"]), "x", encoding="utf-8") as f:
+        path = config.VOUCHER_DIR / f"{check['order_id']}.json"
+        with path.open("x", encoding="utf-8") as f:
             json.dump(voucher, f, ensure_ascii=False, indent=2)
     except FileExistsError:
         return {"error": f"no voucher for {check['order_id']}: this order already has a voucher (one per order)"}

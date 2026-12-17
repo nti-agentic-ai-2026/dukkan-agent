@@ -8,6 +8,7 @@ __pycache__/
 .adk/
 data/tickets/*.json
 data/returns/*.json
+data/vouchers/*.json
 data/qdrant_local/
 .DS_Store
 .vscode/

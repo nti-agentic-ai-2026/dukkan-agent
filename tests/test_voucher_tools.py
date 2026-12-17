@@ -1,19 +1,21 @@
 """Final challenge (Member 3): voucher guardrails, enforced in code. No model, no keys."""
 import json
+from types import SimpleNamespace
 
 import pytest
 
 
 class _Ctx:
-    def __init__(self, customer_id):
+    def __init__(self, customer_id, confirmed=True):
         self.state = {"customer_id": customer_id} if customer_id else {}
+        self.tool_confirmation = SimpleNamespace(confirmed=confirmed)
 
 
 @pytest.fixture
 def vt(tmp_path, monkeypatch):
     from dukkan import voucher_tools
 
-    monkeypatch.setattr(voucher_tools, "VOUCHER_DIR", tmp_path / "vouchers")
+    monkeypatch.setattr(voucher_tools.config, "VOUCHER_DIR", tmp_path / "vouchers")
     return voucher_tools
 
 
@@ -40,7 +42,7 @@ def test_voucher_expires_in_30_days_and_is_saved(vt):
 
     v = vt.issue_retention_voucher("DK-10533", _Ctx("C-1001"))
     assert (date.fromisoformat(v["expires_at"]) - date.fromisoformat(v["issued_at"])).days == 30
-    saved = json.loads((vt.VOUCHER_DIR / "DK-10533.json").read_text(encoding="utf-8"))
+    saved = json.loads((vt.config.VOUCHER_DIR / "DK-10533.json").read_text(encoding="utf-8"))
     assert saved["customer_id"] == "C-1001" and saved["type"] == "store_credit"
 
 
@@ -48,13 +50,13 @@ def test_one_voucher_per_order(vt):
     assert "voucher_id" in vt.issue_retention_voucher("DK-10511", _Ctx("C-1001"))
     second = vt.issue_retention_voucher("DK-10511", _Ctx("C-1001"))
     assert "already has a voucher" in second["error"]
-    assert len(list(vt.VOUCHER_DIR.glob("*.json"))) == 1
+    assert len(list(vt.config.VOUCHER_DIR.glob("*.json"))) == 1
 
 
 def test_on_time_and_cancelled_orders_get_nothing(vt):
     assert "not late" in vt.issue_retention_voucher("DK-10490", _Ctx("C-1001"))["error"]  # delivered on time
     assert "cancelled" in vt.issue_retention_voucher("DK-10445", _Ctx("C-1001"))["error"]
-    assert not vt.VOUCHER_DIR.exists() or not list(vt.VOUCHER_DIR.glob("*.json"))
+    assert not list(vt.config.VOUCHER_DIR.glob("*.json"))
 
 
 def test_other_customers_order_looks_missing(vt):
@@ -77,3 +79,10 @@ def test_the_model_cannot_choose_amount_or_customer(vt):
 
 def test_write_tool_requires_confirmation(vt):
     assert vt.voucher_tool._require_confirmation is True
+
+
+def test_direct_calls_without_explicit_approval_cannot_write(vt):
+    missing = SimpleNamespace(state={"customer_id": "C-1001", "confirmed": True})
+    for ctx in (missing, _Ctx("C-1001", confirmed=False), _Ctx("C-1001", confirmed="yes")):
+        assert "confirmation" in vt.issue_retention_voucher("DK-10517", ctx)["error"]
+    assert not vt.config.VOUCHER_DIR.exists()

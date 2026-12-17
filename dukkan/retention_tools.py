@@ -25,6 +25,7 @@ import math
 
 from google.adk.tools import ToolContext
 
+from dukkan import config
 from dukkan.db import ORDER_ID_RE, _connect, normalise_order_id
 
 VIP_MIN_ORDERS = 5
@@ -65,7 +66,7 @@ def evaluate_eligibility(order_id: str, customer_id: str) -> dict:
     """
     oid = normalise_order_id(order_id)
     if not ORDER_ID_RE.match(oid):
-        return {"error": f"'{order_id}' is not an order ID. Order IDs look like DK-10482."}
+        return {"error": "Invalid order ID. Order IDs look like DK-10482."}
     with _connect() as con:
         row = con.execute(
             "SELECT o.order_id, o.status, o.total_egp, MAX(COALESCE(d.late, 0)) AS late "
@@ -76,13 +77,16 @@ def evaluate_eligibility(order_id: str, customer_id: str) -> dict:
     if row is None:
         return {"error": f"order {oid} not found"}
 
+    # Check only after verifying ownership so file existence cannot leak another order.
+    if (config.VOUCHER_DIR / f"{oid}.json").exists():
+        return _not_eligible(oid, "This order already has a voucher (one per order).")
     if row["status"] == "cancelled":
         return _not_eligible(oid, "The order was cancelled; cancelled orders don't qualify.")
     is_late = row["late"] == 1 or row["status"] == "delayed"
     tier = customer_history(customer_id)["tier"]
     if not is_late:
         # Loyalty alone never qualifies, so the tier doesn't change this answer.
-        return _not_eligible(oid, "The order is on time; only late or delayed orders qualify.", tier)
+        return _not_eligible(oid, "The order was not late or delayed.", tier)
 
     terms = TIERS[tier]
     total = int(row["total_egp"])

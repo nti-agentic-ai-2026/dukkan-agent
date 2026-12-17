@@ -15,6 +15,7 @@ DB_PATH = Path(os.getenv("DUKKAN_DB", DATA_DIR / "orders.db"))
 POLICY_DIR = DATA_DIR / "policies"
 TICKET_DIR = Path(os.getenv("DUKKAN_TICKET_DIR", DATA_DIR / "tickets"))
 RETURNS_DIR = Path(os.getenv("DUKKAN_RETURNS_DIR", DATA_DIR / "returns"))
+VOUCHER_DIR = Path(os.getenv("DUKKAN_VOUCHER_DIR", DATA_DIR / "vouchers"))
 
 DEFAULT_MODEL = "gemini-flash-latest"
 

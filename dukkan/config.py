@@ -41,7 +41,7 @@ EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "intfloat/multilingual-e5-small")
 RAG_TOP_K = int(os.getenv("RAG_TOP_K", "5"))
 # Results scoring below this are treated as "not relevant". The right value
 # depends on the embedding model: scripts/embedding_retrieval_test.py suggests one.
-RAG_SCORE_THRESHOLD = float(os.getenv("RAG_SCORE_THRESHOLD", "0.80"))
+RAG_SCORE_THRESHOLD = float(os.getenv("RAG_SCORE_THRESHOLD", "0.8"))
 
 
 def get_model(env_var: str = "DUKKAN_MODEL"):

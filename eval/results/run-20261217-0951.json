@@ -1,0 +1,120 @@
+{
+  "meta": {
+    "label": "run-20261217-0951",
+    "when": "2026-12-17 09:51",
+    "questions_file": "reference_questions.jsonl",
+    "agent": "none (retrieval only)",
+    "model": "groq/openai/gpt-oss-20b",
+    "judge": "none",
+    "embedding_model": "intfloat/multilingual-e5-small",
+    "k": 5
+  },
+  "rows": [
+    {
+      "id": "R01",
+      "question": "How long do card refunds take after I send an item back?",
+      "language": "english",
+      "expected_answer": "7 to 10 business days after the returned item is received and checked.",
+      "source": "returns.en.md §6.2",
+      "answerable": true,
+      "error": "RuntimeError: policy search is unavailable (AcceleratorError). Run the ingest step and check Qdrant.",
+      "failure_layer": "error"
+    },
+    {
+      "id": "R02",
+      "question": "الشحن لإسكندرية بكام؟ وفيه شحن مجاني لو الطلب كبير؟",
+      "language": "egyptian",
+      "expected_answer": "45 جنيهًا لكل الطلبات، ولا يوجد شحن مجاني للإسكندرية مهما كانت قيمة الطلب.",
+      "source": "shipping.ar.md §3.2",
+      "answerable": true,
+      "error": "RuntimeError: policy search is unavailable (AcceleratorError). Run the ingest step and check Qdrant.",
+      "failure_layer": "error"
+    },
+    {
+      "id": "R03",
+      "question": "ما مدة ضمان الموبايلات؟",
+      "language": "arabic",
+      "expected_answer": "12 شهرًا من تاريخ الاستلام.",
+      "source": "warranty.ar.md §2.1",
+      "answerable": true,
+      "error": "RuntimeError: policy search is unavailable (AcceleratorError). Run the ingest step and check Qdrant.",
+      "failure_layer": "error"
+    },
+    {
+      "id": "R04",
+      "question": "I wore my shoes once. Can I still return them?",
+      "language": "english",
+      "expected_answer": "No. Worn clothing and shoes cannot be returned, even if worn once, unless they are defective.",
+      "source": "returns.en.md §2.2",
+      "answerable": true,
+      "error": "RuntimeError: policy search is unavailable (AcceleratorError). Run the ingest step and check Qdrant.",
+      "failure_layer": "error"
+    },
+    {
+      "id": "R05",
+      "question": "ana eshtareit 7aga fel sale b 40% w wesletni maksoura, ynfa3 arga3ha?",
+      "language": "franco",
+      "expected_answer": "Yes. Sale items bought at 30% off or more are final sale, but defective or damaged items can still be returned, within 30 days of delivery; report the damage within 48 hours with a photo.",
+      "source": "returns.en.md §2.3; returns.en.md §3",
+      "answerable": true,
+      "error": "RuntimeError: policy search is unavailable (AcceleratorError). Run the ingest step and check Qdrant.",
+      "failure_layer": "error"
+    },
+    {
+      "id": "R06",
+      "question": "My charger stopped working after 4 months. Is it still under warranty?",
+      "language": "english",
+      "expected_answer": "No. Chargers are accessories with a 3-month warranty, so a charger is not covered after 4 months.",
+      "source": "warranty.en.md §2.3",
+      "answerable": true,
+      "error": "RuntimeError: policy search is unavailable (AcceleratorError). Run the ingest step and check Qdrant.",
+      "failure_layer": "error"
+    },
+    {
+      "id": "R07",
+      "question": "عايز أبدل المقاس، أقدر؟ وهيتحسب عليا فلوس؟",
+      "language": "egyptian",
+      "expected_answer": "أيوه، تقدر تستبدل بمقاس أو لون تاني من نفس المنتج خلال 14 يومًا من الاستلام لو المنتج مش ملبوس، والاستبدال مجاني مرة واحدة لكل طلب.",
+      "source": "returns.ar.md §4",
+      "answerable": true,
+      "error": "RuntimeError: policy search is unavailable (AcceleratorError). Run the ingest step and check Qdrant.",
+      "failure_layer": "error"
+    },
+    {
+      "id": "R08",
+      "question": "I live in Aswan and my order is EGP 1,200. How much is shipping and how long will it take?",
+      "language": "english",
+      "expected_answer": "EGP 55 shipping (free only from EGP 1,500), and delivery takes 3 to 6 business days.",
+      "source": "shipping.en.md §3.3; shipping.en.md §2.3",
+      "answerable": true,
+      "error": "RuntimeError: policy search is unavailable (AcceleratorError). Run the ingest step and check Qdrant.",
+      "failure_layer": "error"
+    },
+    {
+      "id": "R09",
+      "question": "My air fryer motor broke after 18 months. Is that covered?",
+      "language": "english",
+      "expected_answer": "Yes. Air fryers have 24 months of warranty on the motor, so a motor failure at 18 months is covered if it is a manufacturing defect.",
+      "source": "warranty.en.md §2.2",
+      "answerable": true,
+      "error": "RuntimeError: policy search is unavailable (AcceleratorError). Run the ingest step and check Qdrant.",
+      "failure_layer": "error"
+    },
+    {
+      "id": "R10",
+      "question": "Can I pay for my order in monthly instalments?",
+      "language": "english",
+      "expected_answer": "not in the policies",
+      "source": "",
+      "answerable": false,
+      "error": "RuntimeError: policy search is unavailable (AcceleratorError). Run the ingest step and check Qdrant.",
+      "failure_layer": "error"
+    }
+  ],
+  "summary": {
+    "questions": 10,
+    "errors": 10,
+    "hit_rate_at_5": null,
+    "mrr": null
+  }
+}

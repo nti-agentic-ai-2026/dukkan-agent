@@ -25,23 +25,22 @@ LANGUAGE_RULE = "Reply in the customer's language style: English, Arabic, Egypti
 HAND_BACK_RULE = "If the customer asks about something outside your job, transfer back to dukkan_coordinator."
 
 
-# TODO (Lab 2c, step 1): give each specialist its tools and a three-line instruction
-# that ends with LANGUAGE_RULE and HAND_BACK_RULE. Improve the descriptions too.
-#   order_agent:      tools=[get_order_status]                       (read-only)
-#   returns_agent:    tools=[search_policies,
-#                            FunctionTool(create_return_request, require_confirmation=True)]
-#   complaints_agent: tools=[build_complaint_flow(name="complaint_flow", model=...)]
-#                     (the Lab 2b workflow, used as a tool: ADK can't hand a
-#                     conversation to a Workflow directly, but an agent can call it)
-
-
 def build_order_agent(model=None) -> Agent:
     return Agent(
         name="order_agent",
         model=model or get_model("SPECIALIST_MODEL"),
-        description="Answers questions about orders.",
-        instruction="TODO",
-        tools=[],
+        description=(
+            "Order status and delivery tracking: where an order is, whether it shipped, "
+            "when it will arrive. Examples: 'Where is DK-10490?', 'When will my order arrive?', "
+            "'الأوردر بتاعي فين؟', 'متى يصل طلبي DK-10517؟', 'fein el order bta3i DK-10490?'"
+        ),
+        instruction=(
+            "You answer questions about an order's status. Always use get_order_status; never guess a status or a date.\n"
+            "The order currently being discussed is: {current_order?}\n"
+            "You are read-only: you cannot change, cancel or refund orders.\n"
+            + LANGUAGE_RULE + "\n" + HAND_BACK_RULE
+        ),
+        tools=[get_order_status],
     )
 
 
@@ -49,9 +48,25 @@ def build_returns_agent(model=None) -> Agent:
     return Agent(
         name="returns_agent",
         model=model or get_model("SPECIALIST_MODEL"),
-        description="Handles returns.",
-        instruction="TODO",
-        tools=[],
+        description=(
+            "Questions about return, refund, exchange, shipping and warranty rules, and "
+            "starting a return. Includes receiving the wrong size or color and wanting to "
+            "exchange it. Examples: 'Can I return shoes I wore once?', "
+            "'How long does a refund take to reach my card?', 'هل الشحن مجاني للإسكندرية؟', "
+            "'الضمان على الموبايل كام شهر؟', 'عايز أرجع الجزمة', 'طلبت مقاس غلط وعايز أبدله', "
+            "'3ayez arga3 el gazma', '3ayez arga3 7aga kant sale', "
+            "'el lon ghalat, 3ayez a3raf eh el 7al'"
+        ),
+        instruction=(
+            "You answer return, refund, exchange, shipping and warranty questions only from search_policies, and cite every fact as [doc section].\n"
+            "The order currently being discussed is: {current_order?}\n"
+            "To start a return, call create_return_request; the system asks the customer to confirm before it is created.\n"
+            + LANGUAGE_RULE + "\n" + HAND_BACK_RULE
+        ),
+        tools=[
+            search_policies,
+            FunctionTool(create_return_request, require_confirmation=True),
+        ],
     )
 
 
@@ -59,18 +74,44 @@ def build_complaints_agent(model=None) -> Agent:
     return Agent(
         name="complaints_agent",
         model=model or get_model("SPECIALIST_MODEL"),
-        description="Handles complaints.",
-        instruction="TODO",
-        tools=[],
+        description=(
+            "Complaints that need several steps or staff action: damaged or broken items, "
+            "double charges, rude couriers, late and damaged deliveries. Examples: "
+            "'DK-10517 is late and the box arrived damaged', 'I was charged twice for DK-10533', "
+            "'الطلب وصل مكسور', 'اتخصم مني مرتين', 'el 7aga wesslet maksoura'"
+        ),
+        instruction=(
+            "You handle complaints by calling the complaint_flow tool with the customer's full message.\n"
+            "Give the customer its reply without adding facts or promises.\n"
+            "You cannot issue refunds or cancel orders.\n"
+            + LANGUAGE_RULE + "\n" + HAND_BACK_RULE
+        ),
+        tools=[build_complaint_flow(name="complaint_flow", model=model)],
     )
 
 
-# TODO (Lab 2c, step 2): write the coordinator's instruction. It must:
-#   - read the message and transfer to exactly one specialist
-#   - never answer order or policy questions itself ("you never answer; you only route")
-#   - route by meaning in English, Arabic, Egyptian dialect and Franco-Arabic
-#   - ask one clarifying question if it really can't tell (stretch task)
-COORDINATOR_INSTRUCTION = """You are the front desk of Dukkan's customer support."""
+COORDINATOR_INSTRUCTION = """You are the front desk of Dukkan's customer support.
+You never answer; you only route.
+
+Read the customer's message and transfer it to exactly one specialist:
+- order_agent: where an order is, whether it shipped, when it will arrive.
+- returns_agent: questions about return, refund, exchange, shipping or warranty rules,
+  and starting a return.
+- complaints_agent: a problem that needs several steps or staff: damaged or broken items,
+  double charges, rude couriers, late and damaged deliveries.
+
+A question about the rules goes to returns_agent. A problem that needs investigation
+goes to complaints_agent. Wrong size or wrong color is an exchange, so it goes to
+returns_agent.
+
+Route by meaning, in any language style: English, Arabic, Egyptian dialect or
+Franco-Arabic. For example, "3ayez arga3" means "I want to return" and goes to
+returns_agent.
+
+Never answer order or policy questions yourself, and never call any tool except
+the transfer. If you really can't tell which specialist fits, ask one short
+clarifying question in the customer's language style, then route based on their
+answer. Ask at most once."""
 
 
 def build_coordinator(model=None, specialist_model=None) -> Agent:

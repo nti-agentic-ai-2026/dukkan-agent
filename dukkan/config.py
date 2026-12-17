@@ -106,3 +106,5 @@ def get_model(env_var: str = "DUKKAN_MODEL"):
 def model_name(env_var: str = "DUKKAN_MODEL") -> str:
     """The model ID as text, for logs and the model-selection sheet."""
     return os.getenv(env_var, "").strip() or os.getenv("DUKKAN_MODEL", "").strip() or DEFAULT_MODEL
+
+VOUCHER_DIR = Path(os.getenv("DUKKAN_VOUCHER_DIR", DATA_DIR / "vouchers"))

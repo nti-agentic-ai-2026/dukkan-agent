@@ -4,6 +4,9 @@
 !.env.example
 .git
 .venv
+**/.adk
+state
+**/__pycache__
 venv
 env
 __pycache__

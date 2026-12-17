@@ -1,0 +1,15 @@
+# Optional local override for an external dependency drive. See docs/bonus.md.
+services:
+  api:
+    build:
+      args:
+        DEPENDENCIES: mounted
+        PRELOAD_MODEL: "0"
+    environment:
+      HF_HUB_OFFLINE: "1"
+      LITELLM_LOCAL_MODEL_COST_MAP: "True"
+      # First imports from a Windows bind mount can take over a minute.
+      REQUEST_TIMEOUT_SECONDS: "180"
+    volumes:
+      - ./.venv/docker-e/packages:/opt/packages:ro
+      - ./.venv/docker-e/hf:/app/.cache/huggingface:ro

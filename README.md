@@ -22,6 +22,8 @@ Open the address `adk web` prints, then pick an agent from the list.
 
 ### Session 4: run it as a service
 
+See the [retention bonus report](docs/bonus.md) for Docker, masked Langfuse traces and coordinator routing.
+
 ```bash
 pip install -r requirements.txt       # adds FastAPI, Langfuse and the ADK tracing instrumentor
 python scripts/check_session4.py      # Docker, packages, model and Langfuse keys

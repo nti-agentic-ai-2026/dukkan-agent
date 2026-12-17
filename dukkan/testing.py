@@ -49,3 +49,35 @@ async def run_turns(agent, messages, app_name="test"):
         async for ev in runner.run_async(user_id="u1", session_id=session.id, new_message=msg):
             events.append(ev)
     return events, session.id, service
+
+
+class FakeEmbedder:
+    """A tiny embedder for tests: hashes words and 3-letter pieces into a vector.
+
+    It needs no download and gives the same vector every time. It only matches
+    shared words, so it is far weaker than a real model, but it is enough to
+    check that ingestion, filters and the search tool are wired correctly.
+    """
+
+    name = "fake-hashing-embedder"
+    dimension = 512
+
+    def _vec(self, text: str) -> list[float]:
+        import hashlib
+        import math
+        import re
+
+        v = [0.0] * self.dimension
+        words = re.findall(r"\w+", text.lower())
+        grams = [w[i : i + 3] for w in words for i in range(max(1, len(w) - 2))]
+        for tok in words + grams:
+            h = int(hashlib.md5(tok.encode("utf-8")).hexdigest(), 16)
+            v[h % self.dimension] += 1.0
+        n = math.sqrt(sum(x * x for x in v)) or 1.0
+        return [x / n for x in v]
+
+    def embed_documents(self, texts):
+        return [self._vec(t) for t in texts]
+
+    def embed_query(self, text):
+        return self._vec(text)

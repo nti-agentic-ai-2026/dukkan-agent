@@ -32,7 +32,8 @@ HAND_BACK_RULE = (
 
 def load_prompt(version: str | None = None) -> str:
     """Load the versioned retention prompt text from `prompts/<version>.md`."""
-    ver = (version or os.getenv("RETENTION_PROMPT_VERSION", "v1")).strip()
+    raw = version if version is not None else os.getenv("RETENTION_PROMPT_VERSION", "v1")
+    ver = raw.strip() or "v1"
     path = PROMPTS_DIR / f"{ver}.md"
     if not path.is_file():
         raise FileNotFoundError(f"Retention prompt version '{ver}' not found at {path}")

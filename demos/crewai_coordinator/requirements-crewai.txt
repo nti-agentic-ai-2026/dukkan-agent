@@ -1,0 +1,6 @@
+# Instructor demo only. CrewAI pins older pydantic and qdrant-client versions than
+# the course, so it gets its own virtual environment:
+#   python -m venv .venv-crewai
+#   .venv-crewai/bin/pip install -r demos/crewai_coordinator/requirements-crewai.txt   (Windows: .venv-crewai\Scripts\pip)
+crewai[google-genai,litellm]==1.15.50
+python-dotenv==1.2.4
